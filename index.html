@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FRX OS — Android 15 Mobile Operating System</title>
 
-  <!-- Safari iOS & Android PWA Full-Screen Meta Tags -->
+  <!-- iOS Safari & Android PWA Full-Screen Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FRX OS" />
@@ -13,11 +13,11 @@
   <meta name="theme-color" content="#000000" />
   <meta name="description" content="FRX OS 2.5 (Based on Android 15 / Linux 6.6.52) — FRX Corp (CEO: RYFN888)" />
 
-  <!-- Apple Touch Icon & Offline PWA Manifest -->
+  <!-- Apple Touch Icon & Dynamic Offline PWA Manifest -->
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2305080f'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%233ddc84'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M124 148h264v46H178v50h172v44H178v92h-54V148z' fill='url(%23g)'/%3E%3Ccircle cx='364' cy='352' r='34' fill='%233ddc84'/%3E%3C/svg%3E" />
   <link rel="manifest" id="frx-manifest-link" />
 
-  <!-- Google Fonts (with crisp offline system fallbacks) -->
+  <!-- Fonts with Crisp System Fallbacks for Offline Mode -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
@@ -41,8 +41,10 @@
   <style>
     :root {
       --anim-scale: 1;
-      --font-scale: 1;
       --spring: cubic-bezier(0.2, 0.9, 0.2, 1.0);
+      --icon-radius: 28%;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -61,7 +63,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: #020305;
       font-family: 'Roboto', 'Inter', sans-serif;
@@ -92,22 +94,31 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Material You Adaptive Squircle */
-    .squircle {
-      border-radius: 28%;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.24);
-      transition: transform calc(0.16s * var(--anim-scale)) var(--spring), filter 0.15s ease;
+    /* Adaptive Icon Shape */
+    .app-icon-shape {
+      border-radius: var(--icon-radius);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: transform calc(0.16s * var(--anim-scale)) var(--spring), border-radius 0.25s ease, filter 0.15s ease;
     }
-    .squircle:active {
+    .app-icon-shape:active {
       transform: scale(0.86);
       filter: brightness(0.9);
+    }
+
+    /* Home Edit Mode Jiggle */
+    @keyframes iconWiggle {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.5deg); }
+    }
+    .home-editing .wiggle-target {
+      animation: iconWiggle 0.28s infinite ease-in-out;
     }
 
     /* App Launch Spring Animation */
     @keyframes androidAppLaunch {
       0% {
         opacity: 0;
-        transform: scale(0.8) translateY(48px);
+        transform: scale(0.82) translateY(42px);
         border-radius: 36px;
       }
       100% {
@@ -117,27 +128,27 @@
       }
     }
     .app-launch-anim {
-      animation: androidAppLaunch calc(0.32s * var(--anim-scale)) var(--spring) forwards;
+      animation: androidAppLaunch calc(0.3s * var(--anim-scale)) var(--spring) forwards;
     }
 
     /* Boot Emblem Glow & Progress */
     @keyframes frxGlowPulse {
-      0%, 100% { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45)); transform: scale(1); }
-      50% { filter: drop-shadow(0 0 28px rgba(61, 220, 132, 0.85)); transform: scale(1.03); }
+      0%, 100% { filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.45)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 30px rgba(61, 220, 132, 0.85)); transform: scale(1.03); }
     }
     .frx-emblem-anim {
-      animation: frxGlowPulse 2.4s ease-in-out infinite;
+      animation: frxGlowPulse 2.2s ease-in-out infinite;
     }
 
     @keyframes splashProgressFill {
       0% { width: 0%; }
-      30% { width: 38%; }
-      65% { width: 76%; }
-      90% { width: 94%; }
+      25% { width: 32%; }
+      60% { width: 72%; }
+      88% { width: 93%; }
       100% { width: 100%; }
     }
     .splash-bar-anim {
-      animation: splashProgressFill 3.6s cubic-bezier(0.35, 0, 0.2, 1) forwards;
+      animation: splashProgressFill 4.2s cubic-bezier(0.35, 0, 0.2, 1) forwards;
     }
 
     /* Punch-Hole Front Camera */
@@ -151,7 +162,7 @@
 
     /* Glass Surfaces */
     .surface-glass-dark {
-      background: rgba(13, 17, 24, 0.84);
+      background: rgba(12, 16, 23, 0.88);
       backdrop-filter: blur(26px);
       -webkit-backdrop-filter: blur(26px);
     }
@@ -196,13 +207,13 @@
 
     <!-- Developer FPS & Telemetry Overlay -->
     <div id="dev-fps-overlay" class="hidden pointer-events-none absolute top-9 left-3 z-[9980] px-2 py-0.5 rounded bg-black/85 border border-emerald-500/40 text-[9px] font-mono text-emerald-400">
-      120.0 FPS | SURFACEFLINGER: HW_COMPOSER | OFFLINE_CACHE: READY
+      120.0 FPS | SURFACEFLINGER: HW_COMPOSER | OFFLINE_SW: ACTIVE
     </div>
 
     <!-- NVRAM Auto-Save Sync Pill -->
-    <div id="nvram-save-pill" class="pointer-events-none absolute top-10 right-3.5 z-[9975] flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/80 border border-white/10 text-[9.5px] font-mono text-emerald-400 opacity-0 transition-opacity duration-300">
+    <div id="nvram-save-pill" class="pointer-events-none absolute top-10 right-3.5 z-[9975] flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/85 border border-white/10 text-[9.5px] font-mono text-emerald-400 opacity-0 transition-opacity duration-300">
       <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-      <span>NVRAM SYNCED</span>
+      <span>NVRAM SAVED</span>
     </div>
 
     <!-- Heads-Up System Notification Toast -->
@@ -229,9 +240,9 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- STAGE 1: OPENCORE / FRX UEFI BOOT MANAGER                           -->
+    <!-- STAGE 1: OPENCORE / FRX UEFI BOOT MANAGER & SAVE LAUNCHER          -->
     <!-- =================================================================== -->
-    <section id="stage-bootloader" class="absolute inset-0 z-[950] bg-[#04060a] text-slate-200 font-mono flex flex-col justify-between p-5 pt-8">
+    <section id="stage-bootloader" class="absolute inset-0 z-[950] bg-[#04060a] text-slate-200 font-mono flex flex-col justify-between p-5 pt-9 pb-7">
       <div>
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div class="flex items-center gap-2.5">
@@ -244,7 +255,7 @@
               <div class="text-[10px] text-slate-500">ARM64-GKI 6.6.52 HAL // FRX CORP (CEO: RYFN888)</div>
             </div>
           </div>
-          <span id="boot-net-badge" class="text-[9.5px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OFFLINE READY</span>
+          <span id="boot-net-badge" class="text-[9px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">OFFLINE READY</span>
         </div>
 
         <div class="mt-3 text-[10px] text-slate-400 space-y-1 leading-relaxed bg-white/[0.02] p-3 rounded-xl border border-slate-800/80">
@@ -256,20 +267,23 @@
 
       <div class="my-auto space-y-2.5 py-2">
         <div class="text-[11px] text-slate-400 flex items-center justify-between">
-          <span>選擇開機引導項目 (Select Boot Entry):</span>
+          <span>啟動器 — 選擇進度或建立新裝置:</span>
           <span class="text-[10px] text-sky-400">FRX OS 2.5</span>
         </div>
 
         <div id="boot-entries-list" class="space-y-2"></div>
 
-        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
+        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] gap-2">
           <span class="text-slate-500 truncate">args: -v keepsyms=1 androidboot.hardware=frx_one</span>
-          <button id="boot-verbose-toggle" class="px-2 py-0.5 rounded bg-white/10 text-white font-bold shrink-0">VERBOSE: ON</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="boot-verbose-toggle" class="px-2 py-0.5 rounded bg-white/10 text-white font-bold">VERBOSE: ON</button>
+            <button id="boot-pace-toggle" class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 font-bold">PACE: NORM</button>
+          </div>
         </div>
       </div>
 
       <div class="text-[10px] text-slate-500 flex items-center justify-between border-t border-slate-800/80 pt-3">
-        <span>https://frx-2026.vercel.app</span>
+        <span>Safari 全螢幕 PWA • 離線可用</span>
         <span>[↑/↓] 選擇 • [ENTER / 點擊] 啟動</span>
       </div>
     </section>
@@ -277,7 +291,7 @@
     <!-- =================================================================== -->
     <!-- STAGE 1B: FRX RECOVERY / UEFI SHELL                                 -->
     <!-- =================================================================== -->
-    <section id="stage-recovery" class="hidden absolute inset-0 z-[945] bg-[#06080d] text-slate-200 font-mono flex flex-col justify-between p-5 pt-8">
+    <section id="stage-recovery" class="hidden absolute inset-0 z-[945] bg-[#06080d] text-slate-200 font-mono flex flex-col justify-between p-5 pt-9 pb-7">
       <div>
         <div class="text-amber-400 text-xs font-bold border-b border-slate-800 pb-2">
           FRX Android Recovery & UEFI Shell v15.0 (Build FRX.20261209)
@@ -289,16 +303,16 @@
 
       <div class="space-y-2 my-auto">
         <button onclick="exitRecoveryToBootloader()" class="w-full text-left p-3 rounded-xl bg-sky-500/15 border border-sky-500/40 text-xs text-sky-300 font-bold">
-          1. Reboot system now (返回 OpenCore 引導選單)
+          1. Reboot system now (返回 OpenCore 啟動器)
         </button>
         <button onclick="recoveryWipeCache()" class="w-full text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-slate-800 text-xs">
           2. Wipe cache partition (清除系統快取分區)
         </button>
         <button onclick="recoveryRunDiagnostics()" class="w-full text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-slate-800 text-xs">
-          3. Run hardware & offline storage self-test
+          3. Run hardware & offline cache self-test
         </button>
         <button onclick="recoveryFactoryReset()" class="w-full text-left p-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-xs text-rose-400">
-          4. Wipe data / factory reset (清除所有 NVRAM 資料)
+          4. Wipe data / factory reset (清除所有 NVRAM 存檔)
         </button>
         <div id="recovery-log" class="mt-3 p-3 rounded-xl bg-black border border-slate-800 text-[10px] text-emerald-400 min-h-[84px] whitespace-pre-line">
           -- FRX Recovery Console Ready.
@@ -311,13 +325,16 @@
     <!-- =================================================================== -->
     <!-- STAGE 2: HACKINTOSH-STYLE TINY WHITE-ON-BLACK VERBOSE KERNEL BOOT   -->
     <!-- =================================================================== -->
-    <section id="stage-verbose" class="hidden absolute inset-0 z-[940] bg-[#000000] text-[#ffffff] font-mono text-[9px] leading-[1.26] p-2.5 pt-7 pb-4 overflow-hidden flex flex-col justify-between">
+    <section id="stage-verbose" class="hidden absolute inset-0 z-[940] bg-[#000000] text-[#ffffff] font-mono text-[8.5px] leading-[1.22] p-2.5 pt-8 pb-5 overflow-hidden flex flex-col justify-between">
       <div id="verbose-stream" class="flex-1 overflow-hidden flex flex-col justify-end space-y-[1px] break-all tracking-tight"></div>
       <div class="pt-1.5 flex items-center justify-between text-[9px] text-neutral-500 border-t border-neutral-900 mt-1">
-        <span id="verbose-stage-label">KERNEL_INIT // LINUX 6.6.52-FRX-GKI</span>
-        <button onclick="handleVerboseSkipTap()" class="px-2 py-0.5 rounded text-neutral-600 hover:text-neutral-300">
-          [雙擊略過]
-        </button>
+        <span id="verbose-stage-label" class="truncate">KERNEL_INIT // LINUX 6.6.52-FRX-GKI</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="verbose-line-counter" class="text-neutral-600">0/96</span>
+          <button onclick="skipVerboseToSplash()" class="px-2 py-0.5 rounded bg-white/10 text-neutral-300 hover:text-white">
+            跳過終端 ›
+          </button>
+        </div>
       </div>
     </section>
 
@@ -325,7 +342,7 @@
     <!-- STAGE 3: FRX OS + POWERED BY ANDROID BOOT SPLASH                    -->
     <!-- =================================================================== -->
     <section id="stage-splash" class="hidden absolute inset-0 z-[930] bg-[#000000] flex flex-col items-center justify-between py-16 px-6 text-white">
-      <div class="h-6"></div>
+      <div class="h-4"></div>
 
       <div class="flex flex-col items-center text-center">
         <div class="w-28 h-28 mb-6 flex items-center justify-center frx-emblem-anim">
@@ -346,14 +363,14 @@
         <h1 class="text-3xl font-bold tracking-[0.26em] text-white">FRX OS</h1>
         <p class="text-[10px] tracking-[0.32em] text-neutral-400 mt-1.5 uppercase">Android 15 Enterprise Edition</p>
 
-        <div class="w-48 h-1 bg-neutral-900 rounded-full overflow-hidden mt-8">
+        <div class="w-52 h-1.5 bg-neutral-900 rounded-full overflow-hidden mt-8">
           <div id="splash-loader-fill" class="h-full bg-gradient-to-r from-sky-400 via-white to-emerald-400 rounded-full"></div>
         </div>
-        <div id="splash-boot-status" class="text-[10px] font-mono text-neutral-500 mt-3">Starting Android Runtime (ART)...</div>
+        <div id="splash-boot-status" class="text-[10px] font-mono text-neutral-400 mt-3">Starting Android Runtime (ART)...</div>
       </div>
 
       <div class="flex flex-col items-center gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
           <svg class="w-7 h-7 text-[#3DDC84]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M17.523 15.3414C16.9673 15.3414 16.5152 14.8893 16.5152 14.3336C16.5152 13.7779 16.9673 13.3258 17.523 13.3258C18.0787 13.3258 18.5308 13.7779 18.5308 14.3336C18.5308 14.8893 18.0787 15.3414 17.523 15.3414ZM6.477 15.3414C5.9213 15.3414 5.4692 14.8893 5.4692 14.3336C5.4692 13.7779 5.9213 13.3258 6.477 13.3258C7.0327 13.3258 7.4848 13.7779 7.4848 14.3336C7.4848 14.8893 7.0327 15.3414 6.477 15.3414ZM17.8842 9.2747L19.8973 5.7879C20.0094 5.5937 19.9428 5.3455 19.7486 5.2334C19.5544 5.1213 19.3062 5.1879 19.1941 5.3821L17.1558 8.9125C15.6164 8.2102 13.8644 7.8178 12 7.8178C10.1356 7.8178 8.3836 8.2102 6.8442 8.9125L4.8059 5.3821C4.6938 5.1879 4.4456 5.1213 4.2514 5.2334C4.0572 5.3455 3.9906 5.5937 4.1027 5.7879L6.1158 9.2747C2.6587 11.1538 0.3408 14.6619 0 18.7822H24C23.6592 14.6619 21.3413 11.1538 17.8842 9.2747Z" />
           </svg>
@@ -371,8 +388,8 @@
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-[11px] font-mono text-sky-300">
           <span>FRX OS 2.5 SETUP WIZARD</span>
         </div>
-        <h2 class="text-2xl font-bold mt-2">歡迎使用 FRX OS</h2>
-        <p class="text-xs text-slate-400">完成新裝置初始化設定，所有變更將自動同步至本機 NVRAM。</p>
+        <h2 class="text-2xl font-bold mt-2">建立全新 FRX OS 裝置</h2>
+        <p class="text-xs text-slate-400">完成初始設定，離開網頁或切換背景時將自動寫入本機 NVRAM。</p>
       </div>
 
       <div class="space-y-4 my-auto">
@@ -416,7 +433,7 @@
       <!-- ================================================================= -->
       <header id="android-status-bar" class="relative z-[600] h-9 px-5 pt-1 flex items-center justify-between text-xs font-medium text-white drop-shadow cursor-pointer">
         <div class="flex items-center gap-2">
-          <span id="sb-time" class="font-semibold tracking-tight">20:02</span>
+          <span id="sb-time" class="font-semibold tracking-tight">20:46</span>
           <div id="sb-notif-icons" class="flex items-center gap-1 opacity-90"></div>
         </div>
 
@@ -425,22 +442,15 @@
 
         <!-- System Status Vector Icons (Zero Emojis) -->
         <div class="flex items-center gap-1.5">
-          <!-- Offline Cache Indicator -->
           <span id="sb-offline-pill" class="hidden text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300">OFFLINE</span>
-          <!-- Alarm Icon -->
           <svg id="sb-alarm-icon" class="w-3.5 h-3.5 text-white/90" viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.72l-4.6-3.86-1.29 1.53 4.6 3.86L22 5.72zM7.88 3.39L6.6 1.86 2 5.71l1.29 1.53 4.59-3.85zM12.5 8H11v6l4.75 2.85.75-1.23-4-2.37V8zM12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a9 9 0 000-18zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
-          <!-- Bluetooth Icon -->
           <svg id="sb-bt-icon" class="w-3.5 h-3.5 text-white/90" viewBox="0 0 24 24" fill="currentColor"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/></svg>
-          <!-- Airplane Icon -->
           <svg id="sb-airplane-icon" class="hidden w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
-          <!-- Wi-Fi Signal -->
           <svg id="sb-wifi-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z"/></svg>
-          <!-- 5G Cellular -->
           <div id="sb-cell-icon" class="flex items-center gap-0.5">
             <span class="text-[9px] font-bold leading-none">5G</span>
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2z"/></svg>
           </div>
-          <!-- Battery -->
           <div class="flex items-center gap-0.5">
             <span id="sb-battery-pct" class="text-[11px] font-semibold">96%</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -454,7 +464,6 @@
       <!-- ANDROID 15 LOCK SCREEN + 4-6 DIGIT PIN/PASSWORD AUTHENTICATION    -->
       <!-- ================================================================= -->
       <section id="lock-screen" class="absolute inset-0 z-[550] flex flex-col justify-between pt-14 pb-8 px-6 text-white bg-black/35 backdrop-blur-[3px] transition-all duration-300">
-        <!-- Main Lock View -->
         <div id="lock-main-view" class="w-full h-full flex flex-col justify-between">
           <div class="mt-2">
             <div class="flex items-center gap-2 text-sm font-medium text-slate-200 mb-1">
@@ -467,7 +476,7 @@
             </div>
 
             <div id="ls-clock" class="text-[76px] leading-[0.94] font-light tracking-tight text-white drop-shadow-xl">
-              20<br/>02
+              20<br/>46
             </div>
 
             <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono text-sky-300">
@@ -476,7 +485,6 @@
             </div>
           </div>
 
-          <!-- Lock Screen Media Player Mini Widget (if Music active) -->
           <div id="ls-media-card" class="hidden p-3.5 rounded-3xl surface-glass-dark border border-white/15 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-2xl bg-rose-500/25 flex items-center justify-center text-rose-400">
@@ -487,13 +495,11 @@
                 <div class="text-[10px] text-slate-400">FRX Sound Lab</div>
               </div>
             </div>
-            <button onclick="toggleMusicSynth()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold">⏯</button>
+            <button onclick="toggleMusicSynth()" class="px-3 py-1.5 rounded-full bg-white/15 text-xs font-semibold">播放/暫停</button>
           </div>
 
-          <!-- Lock Screen Notification Stack -->
           <div id="ls-notif-stack" class="my-auto space-y-2 max-h-44 overflow-y-auto no-scrollbar"></div>
 
-          <!-- Fingerprint & Bottom Shortcuts -->
           <div class="flex flex-col items-center gap-4">
             <button onclick="attemptUnlock()" class="w-16 h-16 rounded-full bg-white/15 hover:bg-white/25 active:scale-90 border border-white/30 backdrop-blur-md flex items-center justify-center shadow-xl transition" aria-label="指紋解鎖">
               <svg class="w-8 h-8 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -514,7 +520,6 @@
           </div>
         </div>
 
-        <!-- PIN Authentication View -->
         <div id="lock-pin-view" class="hidden w-full h-full flex flex-col items-center justify-between py-6">
           <div class="text-center mt-4">
             <div class="text-sm font-semibold text-sky-300">請輸入裝置解鎖 PIN 碼</div>
@@ -528,37 +533,58 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- ANDROID HOME SCREEN (MULTI-PAGE SWIPEABLE + SHORTCUTS + DOCK)     -->
+      <!-- ANDROID HOME SCREEN (EDITABLE LAYOUT, DRAG ORDER, MULTI-PAGE)    -->
       <!-- ================================================================= -->
       <section id="home-screen" class="relative z-[100] w-full h-[calc(100%-36px)] flex flex-col justify-between px-5 pt-3 pb-9">
-        <!-- Top Material You At-A-Glance & Search Pill -->
         <div class="space-y-3">
           <div class="flex items-start justify-between px-1">
-            <div onclick="openApp('calendar')" class="cursor-pointer">
+            <div onclick="if(!homeEditMode) openApp('calendar')" class="cursor-pointer">
               <div id="home-date" class="text-sm font-medium text-white drop-shadow">12月9日 週三</div>
-              <div onclick="event.stopPropagation(); openApp('weather')" class="flex items-center gap-1.5 text-xs text-white/85 mt-0.5">
+              <div onclick="event.stopPropagation(); if(!homeEditMode) openApp('weather')" class="flex items-center gap-1.5 text-xs text-white/85 mt-0.5">
                 <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6z"/></svg>
                 <span>22°C 晴時多雲 • 竹北市</span>
               </div>
             </div>
 
-            <button onclick="openApp('frx_portal')" class="px-3 py-1.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 flex items-center gap-2 transition">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span class="text-[11px] font-mono font-semibold">FRX OS</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="home-done-edit-btn" onclick="setHomeEditMode(false)" class="hidden px-3 py-1.5 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-[11px] shadow-lg">完成排版</button>
+              <button onclick="openApp('frx_portal')" class="px-3 py-1.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 flex items-center gap-2 transition">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span class="text-[11px] font-mono font-semibold">FRX OS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Home Edit Mode Toolbar (Wallpaper & Icon Shape) -->
+          <div id="home-edit-bar" class="hidden p-3 rounded-2xl surface-glass-dark border border-sky-400/40 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sky-300">桌面編輯模式（拖曳圖標可重新排序）</span>
+              <button onclick="resetHomeLayout()" class="text-[10.5px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">還原預設</button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-300">圖標形狀:</span>
+              <div class="flex gap-1.5">
+                <button onclick="setIconShape('28%')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-sky-500/30 text-[10.5px]">超圓角</button>
+                <button onclick="setIconShape('9999px')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-sky-500/30 text-[10.5px]">圓形</button>
+                <button onclick="setIconShape('14%')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-sky-500/30 text-[10.5px]">方角</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+              ${WALLPAPERS.map((w) => `<button onclick="osState.customWallpaper=null; osState.wallpaperId='${w.id}'; applySystemPreferences(); saveNvramState()" class="w-8 h-8 rounded-xl shrink-0 border border-white/30" style="background:${w.css}"></button>`).join("")}
+            </div>
           </div>
 
           <!-- Search Bar Widget -->
-          <div onclick="openApp('browser')" class="w-full h-11 rounded-full bg-slate-900/80 backdrop-blur-xl border border-white/15 px-4 flex items-center justify-between shadow-lg cursor-pointer active:scale-[0.99] transition">
+          <div onclick="if(!homeEditMode) openApp('browser')" class="w-full h-11 rounded-full bg-slate-900/80 backdrop-blur-xl border border-white/15 px-4 flex items-center justify-between shadow-lg cursor-pointer active:scale-[0.99] transition">
             <div class="flex items-center gap-2.5">
               <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
               <span class="text-xs text-slate-300">搜尋或輸入網址 (frx-2026.vercel.app)...</span>
             </div>
             <div class="flex items-center gap-2.5">
-              <button onclick="event.stopPropagation(); openApp('recorder')" title="語音輸入">
+              <button onclick="event.stopPropagation(); openApp('recorder')" aria-label="語音輸入">
                 <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
               </button>
-              <button onclick="event.stopPropagation(); openApp('camera')" title="智慧鏡頭">
+              <button onclick="event.stopPropagation(); openApp('camera')" aria-label="智慧鏡頭">
                 <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
               </button>
             </div>
@@ -568,9 +594,7 @@
         <!-- Multi-Page Horizontal Swipeable Desktop Container -->
         <div class="relative w-full overflow-hidden my-auto">
           <div id="home-pages-track" class="flex w-[200%] transition-transform duration-300 ease-out">
-            <!-- Page 1 Grid (12 Apps) -->
             <div id="home-page-0" class="w-1/2 grid grid-cols-4 gap-y-5 gap-x-2 pr-2"></div>
-            <!-- Page 2 Grid (Remaining Installed Apps) -->
             <div id="home-page-1" class="w-1/2 grid grid-cols-4 gap-y-5 gap-x-2 pl-2"></div>
           </div>
         </div>
@@ -592,17 +616,17 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- ANDROID LONG-PRESS APP SHORTCUTS POPUP                            -->
+      <!-- ANDROID LONG-PRESS APP SHORTCUTS & HOME EDIT POPUP                -->
       <!-- ================================================================= -->
       <div id="app-shortcut-modal" class="hidden absolute inset-0 z-[720] bg-black/55 backdrop-blur-sm flex items-center justify-center p-6" onclick="closeAppShortcuts()">
-        <div class="w-full max-w-[270px] surface-glass-dark border border-white/15 rounded-3xl p-4 text-white space-y-2 shadow-2xl" onclick="event.stopPropagation()">
+        <div class="w-full max-w-[275px] surface-glass-dark border border-white/15 rounded-3xl p-4 text-white space-y-2 shadow-2xl" onclick="event.stopPropagation()">
           <div id="shortcut-header" class="flex items-center gap-2.5 pb-2 border-b border-white/10"></div>
           <div id="shortcut-actions" class="space-y-1.5"></div>
         </div>
       </div>
 
       <!-- ================================================================= -->
-      <!-- ANDROID APP DRAWER (SEARCH + CATEGORY FILTER + ALL 20+ APPS)      -->
+      <!-- ANDROID APP DRAWER (SEARCH + CATEGORY FILTER + ALL 21 APPS)       -->
       <!-- ================================================================= -->
       <section id="app-drawer" class="absolute inset-x-0 bottom-0 top-9 z-[300] surface-glass-dark text-white transform translate-y-full transition-transform duration-300 ease-out flex flex-col px-5 pt-3 pb-12 rounded-t-[32px] border-t border-white/15">
         <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mb-3 cursor-pointer" onclick="toggleAppDrawer(false)"></div>
@@ -656,16 +680,15 @@
             </div>
             <div class="flex items-center gap-2">
               <button onclick="toggleQsExpanded()" id="qs-expand-toggle" class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[10.5px] font-medium">展開全部</button>
-              <button onclick="closeQuickSettings(); openApp('settings')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center" title="系統設定">
+              <button onclick="closeQuickSettings(); openApp('settings')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center" aria-label="系統設定">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
               </button>
-              <button onclick="openPowerDialog()" class="w-9 h-9 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center" title="電源選單">
+              <button onclick="openPowerDialog()" class="w-9 h-9 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center" aria-label="電源選單">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v10M18.36 6.64a9 9 0 11-12.73 0" stroke-linecap="round"/></svg>
               </button>
             </div>
           </div>
 
-          <!-- Brightness & Volume Sliders -->
           <div class="space-y-2.5 mb-4">
             <div class="bg-white/10 rounded-3xl px-3.5 py-2.5 flex items-center gap-3">
               <svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zm0-5v3h2V2h-2zm0 17v3h2v-3h-2zM2 13h3v-2H2v2zm17 0h3v-2h-3v2z"/></svg>
@@ -679,10 +702,8 @@
             </div>
           </div>
 
-          <!-- Quick Settings Tiles Grid (4 Compact or 12 Expanded) -->
           <div id="qs-tiles-container" class="grid grid-cols-2 gap-2.5 mb-4"></div>
 
-          <!-- Media Player Card inside Shade -->
           <div class="p-3 rounded-3xl bg-white/10 border border-white/10 mb-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-2xl bg-rose-500/25 flex items-center justify-center text-rose-400">
@@ -696,12 +717,11 @@
             <button onclick="toggleMusicSynth()" class="px-3.5 py-1.5 rounded-full bg-rose-500 text-white text-xs font-semibold">播放/暫停</button>
           </div>
 
-          <!-- Notifications Feed -->
           <div class="border-t border-white/10 pt-3.5">
             <div class="flex items-center justify-between mb-2.5">
               <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">系統通知</span>
               <div class="flex items-center gap-2">
-                <button onclick="sendRealWebNotification()" class="text-[10.5px] px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">測試推播通知</button>
+                <button onclick="sendRealWebNotification()" class="text-[10.5px] px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">測試通知</button>
                 <button onclick="clearAllNotifications()" class="text-[10.5px] text-slate-400 hover:text-white">全部清除</button>
               </div>
             </div>
@@ -722,7 +742,7 @@
         <div class="w-full max-w-xs bg-[#131822] border border-white/15 rounded-3xl p-5 text-white space-y-2.5 shadow-2xl">
           <div class="text-center pb-2 border-b border-white/10">
             <div class="text-sm font-bold text-sky-400">FRX OS 電源管理</div>
-            <div class="text-[10.5px] text-slate-400">NVRAM 狀態已即時同步保存</div>
+            <div class="text-[10.5px] text-slate-400">NVRAM 狀態已即時自動存檔</div>
           </div>
           <button onclick="lockSystem()" class="w-full py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 flex items-center gap-3 text-xs font-medium">
             <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/></svg>
@@ -730,7 +750,7 @@
           </button>
           <button onclick="rebootSystemToBootloader()" class="w-full py-3 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 flex items-center gap-3 text-xs font-medium text-emerald-300">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
-            <span>重新啟動至 OpenCore 引導器</span>
+            <span>重新啟動至 OpenCore 啟動器</span>
           </button>
           <button onclick="closePowerDialog()" class="w-full py-2.5 rounded-2xl bg-white/5 text-xs text-slate-400">取消</button>
         </div>
@@ -744,7 +764,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- FRX OS COMPLETE KERNEL, OFFLINE SW, HAL & 20+ APPS SCRIPT             -->
+  <!-- FRX OS COMPLETE KERNEL, OFFLINE SW, HAL & 21 APPS SCRIPT              -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
@@ -754,7 +774,8 @@
       const manifest = {
         name: "FRX OS — Android 15 System",
         short_name: "FRX OS",
-        start_url: ".",
+        start_url: "./",
+        scope: "./",
         display: "standalone",
         background_color: "#000000",
         theme_color: "#000000",
@@ -770,22 +791,32 @@
       const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
       document.getElementById("frx-manifest-link").setAttribute("href", URL.createObjectURL(blob));
 
-      // Register inline Service Worker for true offline cache resilience
       if ("serviceWorker" in navigator) {
         const swCode = `
-          const CACHE_NAME = 'frx-os-offline-v25';
+          const CACHE_NAME = 'frx-os-offline-v26';
           self.addEventListener('install', e => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./']).catch(() => {})));
           });
-          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('activate', e => {
+            e.waitUntil(
+              caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+                .then(() => self.clients.claim())
+            );
+          });
           self.addEventListener('fetch', e => {
+            if (e.request.method !== 'GET') return;
             e.respondWith(
-              fetch(e.request).then(res => {
-                const copy = res.clone();
-                caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
-                return res;
-              }).catch(() => caches.match(e.request))
+              caches.match(e.request).then(cached => {
+                const netFetch = fetch(e.request).then(res => {
+                  if (res && res.status === 200) {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
+                  }
+                  return res;
+                }).catch(() => cached);
+                return cached || netFetch;
+              })
             );
           });
         `;
@@ -799,12 +830,8 @@
         const isOnline = navigator.onLine;
         const badge = document.getElementById("boot-net-badge");
         const sbPill = document.getElementById("sb-offline-pill");
-        if (badge) {
-          badge.textContent = isOnline ? "ONLINE + OFFLINE READY" : "OFFLINE STANDALONE";
-        }
-        if (sbPill) {
-          sbPill.classList.toggle("hidden", isOnline);
-        }
+        if (badge) badge.textContent = isOnline ? "ONLINE + OFFLINE READY" : "OFFLINE STANDALONE";
+        if (sbPill) sbPill.classList.toggle("hidden", isOnline);
       }
       window.addEventListener("online", updateOnlineBadge);
       window.addEventListener("offline", updateOnlineBadge);
@@ -844,7 +871,7 @@
     };
 
     // =========================================================================
-    // 3. PROCEDURAL WALLPAPERS & 20+ NATIVE APPS (100% CRISP VECTOR SVG ICONS)
+    // 3. PROCEDURAL WALLPAPERS & 21 NATIVE APPS (100% VECTOR SVG, ZERO EMOJI)
     // =========================================================================
     const WALLPAPERS = [
       { id: "frx-quantum", name: "FRX 量子星雲", css: "radial-gradient(circle at 18% 22%, #0284c7 0%, transparent 46%), radial-gradient(circle at 82% 28%, #059669 0%, transparent 42%), radial-gradient(circle at 50% 88%, #1e1b4b 0%, #04070f 75%)" },
@@ -856,20 +883,18 @@
     ];
 
     const ALL_APPS = [
-      // 5 Persistent Dock Apps
       { id: "phone", name: "電話", cat: "comm", dock: true, bg: "linear-gradient(135deg, #22c55e, #15803d)", shortcuts: [{ label: "撥打 FRX 專線", action: () => openApp("phone") }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>` },
       { id: "messages", name: "訊息", cat: "comm", dock: true, bg: "linear-gradient(135deg, #38bdf8, #0284c7)", shortcuts: [{ label: "開啟 RCS 對話", action: () => openApp("messages") }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 9h10v2H7V9zm6 5H7v-2h6v2zm4-6H7V6h10v2z"/></svg>` },
       { id: "browser", name: "Chrome 瀏覽器", cat: "comm", dock: true, bg: "linear-gradient(135deg, #6366f1, #2563eb)", shortcuts: [{ label: "開啟 FRX 官網", action: () => openApp("frx_portal") }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"/></svg>` },
-      { id: "camera", name: "相機", cat: "media", dock: true, bg: "linear-gradient(135deg, #334155, #0f172a)", shortcuts: [{ label: "自拍鏡頭", action: () => { cameraFacing = "user"; openApp("camera"); } }, { label: "後置主鏡頭", action: () => { cameraFacing = "environment"; openApp("camera"); } }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-sky-300" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>` },
-      { id: "settings", name: "設定", cat: "system", dock: true, bg: "linear-gradient(135deg, #475569, #1e293b)", shortcuts: [{ label: "Wi-Fi 與網路", action: () => { openApp("settings"); renderSettingsApp(document.getElementById("app-window"), "network"); } }, { label: "電池與效能", action: () => { openApp("settings"); renderSettingsApp(document.getElementById("app-window"), "battery"); } }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-sky-300" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>` },
+      { id: "camera", name: "相機", cat: "media", dock: true, bg: "linear-gradient(135deg, #334155, #0f172a)", shortcuts: [{ label: "人像模式", action: () => { cameraMode = "portrait"; openApp("camera"); } }, { label: "錄影模式", action: () => { cameraMode = "video"; openApp("camera"); } }, { label: "全景模式", action: () => { cameraMode = "panorama"; openApp("camera"); } }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-sky-300" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>` },
+      { id: "settings", name: "設定", cat: "system", dock: true, bg: "linear-gradient(135deg, #475569, #1e293b)", shortcuts: [{ label: "網路與網際網路", action: () => { openApp("settings"); renderSettingsApp(document.getElementById("app-window"), "network"); } }, { label: "安全性與 PIN 碼", action: () => { openApp("settings"); renderSettingsApp(document.getElementById("app-window"), "security"); } }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-sky-300" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>` },
 
-      // Desktop & Drawer Apps
       { id: "frx_portal", name: "FRX 官網", cat: "comm", dock: false, bg: "linear-gradient(135deg, #0ea5e9, #10b981)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M5 4h14v3.2H8.8v3.3h8.4v3.1H8.8V20H5V4zm10.5 11.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/></svg>` },
       { id: "gallery", name: "相簿", cat: "media", dock: false, bg: "linear-gradient(135deg, #f59e0b, #ea580c)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>` },
       { id: "terminal", name: "FRX 終端機", cat: "system", dock: false, bg: "linear-gradient(135deg, #090d16, #111827)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
       { id: "files", name: "檔案管理", cat: "system", dock: false, bg: "linear-gradient(135deg, #ec4899, #be185d)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>` },
       { id: "contacts", name: "聯絡人", cat: "comm", dock: false, bg: "linear-gradient(135deg, #0284c7, #1d4ed8)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>` },
-      { id: "notes", name: "記事本", cat: "prod", dock: false, bg: "linear-gradient(135deg, #facc15, #ca8a04)", shortcuts: [{ label: "+ 新增備忘錄", action: () => { osState.notes.unshift({ id: "n-" + Date.now(), title: "快速備忘錄", content: "", pinned: true, updatedAt: new Date().toLocaleString("zh-TW") }); saveNvramState(); openApp("notes"); } }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-slate-900" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>` },
+      { id: "notes", name: "記事本", cat: "prod", dock: false, bg: "linear-gradient(135deg, #facc15, #ca8a04)", shortcuts: [{ label: "+ 新增備忘錄", action: () => { osState.notes.unshift({ id: "n-" + Date.now(), title: "快速備忘錄", content: "", updatedAt: new Date().toLocaleString("zh-TW") }); saveNvramState(); openApp("notes"); } }], svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-slate-900" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>` },
       { id: "calculator", name: "計算機", cat: "prod", dock: false, bg: "linear-gradient(135deg, #14b8a6, #0f766e)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14h-2v-2h2v2zm0-4h-2v-2h2v2zm4 4h-2v-6h2v6zm1-9H7V6h10v2z"/></svg>` },
       { id: "clock", name: "時鐘", cat: "prod", dock: false, bg: "linear-gradient(135deg, #8b5cf6, #5b21b6)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/></svg>` },
       { id: "calendar", name: "日曆", cat: "prod", dock: false, bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 002 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>` },
@@ -878,7 +903,6 @@
       { id: "weather", name: "氣象", cat: "prod", dock: false, bg: "linear-gradient(135deg, #0284c7, #0369a1)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-amber-300" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zM12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6z"/></svg>` },
       { id: "store", name: "FRX 應用商店", cat: "system", dock: false, bg: "linear-gradient(135deg, #10b981, #047857)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M18 6h-2c0-2.21-1.79-4-4-4S8 3.79 8 6H6c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6-2c1.1 0 2 .9 2 2h-4c0-1.1.9-2 2-2zm6 16H6V8h2v2c0 .55.45 1 1 1s1-.45 1-1V8h4v2c0 .55.45 1 1 1s1-.45 1-1V8h2v12z"/></svg>` },
 
-      // Optional Installable Store Tools
       { id: "compass", name: "指南針感測器", cat: "system", dock: false, storeExtra: true, bg: "linear-gradient(135deg, #f97316, #c2410c)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"/></svg>` },
       { id: "sketchpad", name: "FRX 繪圖板", cat: "media", dock: false, storeExtra: true, bg: "linear-gradient(135deg, #a855f7, #6b21a8)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 000-1.42l-2.34-2.34a1.003 1.003 0 00-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>` },
       { id: "converter", name: "單位換算器", cat: "prod", dock: false, storeExtra: true, bg: "linear-gradient(135deg, #06b6d4, #0e7490)", svg: `<svg viewBox="0 0 24 24" class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>` }
@@ -887,7 +911,7 @@
     // =========================================================================
     // 4. NVRAM PERSISTENT SYSTEM STATE & AUTO-SAVE ENGINE
     // =========================================================================
-    const NVRAM_KEY = "FRX_OS_ANDROID15_NVRAM_V25";
+    const NVRAM_KEY = "FRX_OS_ANDROID15_NVRAM_V26";
 
     const DEFAULT_OS_STATE = {
       deviceName: "FRX One Pro",
@@ -898,8 +922,8 @@
       developerMode: false,
       devShowTouches: false,
       devShowFps: false,
-      devUsbDebug: true,
       animScale: 1,
+      iconRadius: "28%",
       navMode: "gesture",
       darkMode: true,
       wallpaperId: "frx-quantum",
@@ -936,7 +960,7 @@
         { id: "c-3", name: "FRX 設計與互動實驗室", phone: "+886 988-202-603", role: "Material You UI", fav: false }
       ],
       notes: [
-        { id: "n-1", title: "FRX OS 2026 核心戰略規劃", content: "• 完整離線可用 PWA 網頁版 Android 15 系統\n• OpenCore 引導與微縮白字 Verbose Linux 內核啟動\n• 支援相機拍照、錄音、PIN 鎖定與自動 NVRAM 存檔", pinned: true, updatedAt: "2026/12/09 20:00" }
+        { id: "n-1", title: "FRX OS 2026 核心戰略規劃", content: "• 完整離線可用 PWA 網頁版 Android 15 系統\n• OpenCore 引導與微縮白字 Verbose Linux 內核啟動\n• 支援相機放大/錄影/人像/全景/慢動作/縮時、桌面排版編輯與自動 NVRAM 存檔", updatedAt: "2026/12/09 20:46" }
       ],
       alarms: [
         { id: "a-1", time: "08:00", label: "FRX 晨間高層會議", enabled: true },
@@ -951,14 +975,14 @@
           id: "t-1",
           sender: "FRX 核心工程部",
           history: [
-            { from: "them", text: "執行長 RYFN888 您好，FRX OS 2.5 離線與完整系統架構已部署！", time: "19:55" },
-            { from: "me", text: "很好，確認所有應用程式、手勢導覽與 NVRAM 自動存檔都正常。", time: "19:58" },
-            { from: "them", text: "已全數驗證完成，即使離線也能完整使用所有系統功能。", time: "20:00" }
+            { from: "them", text: "執行長 RYFN888 您好，FRX OS 2.5 離線與完整系統架構已部署！", time: "20:35" },
+            { from: "me", text: "確認所有應用程式、手勢導覽、相機模式與 NVRAM 自動存檔都正常。", time: "20:40" },
+            { from: "them", text: "已全數驗證完成，即使離線也能完整使用所有系統功能。", time: "20:44" }
           ]
         }
       ],
       callLogs: [
-        { name: "FRX 核心工程部", number: "+886 988-202-601", type: "撥出", time: "今天 19:20" }
+        { name: "FRX 核心工程部", number: "+886 988-202-601", type: "撥出", time: "今天 20:10" }
       ],
       photos: [],
       recordings: [],
@@ -976,6 +1000,7 @@
 
     let osState = JSON.parse(JSON.stringify(DEFAULT_OS_STATE));
     let verboseMode = true;
+    let verbosePace = "norm"; // "slow" | "norm" | "fast"
     let bootSelectedIdx = 0;
     let verboseTimer = null;
     let activeAppId = null;
@@ -984,10 +1009,16 @@
     let cameraFacing = "environment";
     let cameraFilter = "none";
     let cameraGrid = true;
+    let cameraMode = "photo"; // "photo" | "portrait" | "video" | "panorama" | "slomo" | "timelapse"
+    let cameraZoom = 1.0; // 0.6, 1.0, 2.0, 5.0
+    let isCapturingVideo = false;
+    let videoCaptureTimer = null;
+    let videoElapsedSec = 0;
     let enteredPinBuffer = "";
     let currentHomePage = 0;
     let qsExpanded = false;
     let currentDrawerCat = "all";
+    let homeEditMode = false;
 
     function checkHasSavedNvram() {
       try {
@@ -1034,7 +1065,7 @@
     });
 
     // =========================================================================
-    // 5. STAGE 1: OPENCORE UEFI BOOTLOADER & RECOVERY
+    // 5. STAGE 1: OPENCORE UEFI BOOTLOADER, SAVE LAUNCHER & RECOVERY
     // =========================================================================
     function initBootloader() {
       const hasSave = checkHasSavedNvram();
@@ -1047,21 +1078,21 @@
         let meta = "偵測到完整系統存檔";
         try {
           const parsed = JSON.parse(localStorage.getItem(NVRAM_KEY));
-          meta = `上次存檔: ${parsed.lastSavedAt || "剛剛"} • 擁有者 ${parsed.ceoName || "RYFN888"} • 相片 ${parsed.photos?.length || 0} 張`;
+          meta = `上次存檔: ${parsed.lastSavedAt || "剛剛"} • 擁有者 ${parsed.ceoName || "RYFN888"} • 相片/影片 ${parsed.photos?.length || 0} 筆`;
         } catch (e) {}
         infoEl.textContent = `Valid NVRAM Snapshot (${meta})`;
         infoEl.className = "text-emerald-400";
 
         entries = [
-          { action: "resume", title: "Boot FRX OS (Resume Saved Session)", desc: meta, tag: "預設啟動", tagClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
-          { action: "fresh", title: "Boot FRX OS (New Device Setup / Wipe NVRAM)", desc: "清除舊有進度並啟動全新裝置初始化精靈", tag: "建立新裝置", tagClass: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
-          { action: "recovery", title: "FRX Recovery / UEFI Shell", desc: "系統復原模式、快取清理與硬體診斷", tag: "RECOVERY", tagClass: "bg-slate-800 text-slate-300 border-slate-700" }
+          { action: "resume", title: "繼續上次進度 (Resume Saved NVRAM)", desc: meta, tag: "接續存檔", tagClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" },
+          { action: "fresh", title: "建立新裝置 (Initialize New Device)", desc: "清除既有存檔並啟動全新裝置初始化精靈", tag: "建立新裝置", tagClass: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
+          { action: "recovery", title: "FRX Recovery / UEFI Shell", desc: "系統復原控制台、快取清理與硬體診斷", tag: "RECOVERY", tagClass: "bg-slate-800 text-slate-300 border-slate-700" }
         ];
       } else {
         infoEl.textContent = "Clean NVRAM (First-Time Device Provisioning)";
         infoEl.className = "text-sky-400";
         entries = [
-          { action: "fresh", title: "Boot FRX OS (New Device Setup)", desc: "初始化 FRX-Kernel 6.6.52 與 Android 15 完整環境", tag: "NEW DEVICE", tagClass: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
+          { action: "fresh", title: "建立新裝置 (Initialize New Device)", desc: "初始化 FRX-Kernel 6.6.52 與 Android 15 完整環境", tag: "NEW DEVICE", tagClass: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
           { action: "recovery", title: "FRX Recovery / UEFI Shell", desc: "系統復原控制台與硬體診斷", tag: "RECOVERY", tagClass: "bg-slate-800 text-slate-300 border-slate-700" }
         ];
       }
@@ -1091,6 +1122,14 @@
       vToggle.onclick = () => {
         verboseMode = !verboseMode;
         vToggle.textContent = verboseMode ? "VERBOSE: ON" : "VERBOSE: OFF";
+      };
+
+      const pToggle = document.getElementById("boot-pace-toggle");
+      pToggle.onclick = () => {
+        const order = ["slow", "norm", "fast"];
+        const labels = { slow: "PACE: LONG", norm: "PACE: NORM", fast: "PACE: TURBO" };
+        verbosePace = order[(order.indexOf(verbosePace) + 1) % order.length];
+        pToggle.textContent = labels[verbosePace];
       };
 
       window.onkeydown = (e) => {
@@ -1151,23 +1190,19 @@
     }
 
     // =========================================================================
-    // 6. STAGE 2: TINY WHITE-ON-BLACK HACKINTOSH VERBOSE KERNEL BOOT (~7s)
+    // 6. STAGE 2: EXTENDED TINY WHITE-ON-BLACK HACKINTOSH VERBOSE KERNEL BOOT
     // =========================================================================
-    let verboseSkipTaps = 0;
-    function handleVerboseSkipTap() {
-      verboseSkipTaps++;
-      if (verboseSkipTaps >= 2) {
-        clearInterval(verboseTimer);
-        document.getElementById("stage-verbose").classList.add("hidden");
-        startAndroidSplashBoot();
-      }
+    function skipVerboseToSplash() {
+      clearInterval(verboseTimer);
+      document.getElementById("stage-verbose").classList.add("hidden");
+      startAndroidSplashBoot();
     }
 
     function startHackintoshVerboseBoot() {
-      verboseSkipTaps = 0;
       const stage = document.getElementById("stage-verbose");
       const stream = document.getElementById("verbose-stream");
       const label = document.getElementById("verbose-stage-label");
+      const counter = document.getElementById("verbose-line-counter");
       stream.innerHTML = "";
       stage.classList.remove("hidden");
 
@@ -1176,14 +1211,17 @@
         "#[EB.B.SBS|SZ] 739896",
         "#[EB|B:SHA] <9f4c82e10a77b3d94c11a88e02f94b120987c4a1>",
         "#[EB.WL.PWLFNV|!] Err(0xE) <- RT.GV wake-failure 7C436110-AB2A-4BBB-A880-FE41995C9F82",
-        "#[EB.BST.FBS|+] Starting FRX-Kernel 6.6.52-frx-gki-arm64",
+        "#[EB.BST.FBS|+] Starting FRX-Kernel 6.6.52-frx-gki-arm64 (OpenCore 1.0.2)",
         "[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x412fd050]",
         "[    0.000000] Linux version 6.6.52-frx-gki-arm64 (ceo@ryfn888-frx) (Android clang 18.0.2) #1 SMP PREEMPT",
         "[    0.000000] Machine model: FRX Corporation FRX One Pro (Rev 2.5)",
         "[    0.000000] efi: EFI v2.80 by FRX-OpenCore UEFI Firmware",
         "[    0.000000] efi: ACPI 2.0=0x7a9fe014 SMBIOS 3.0=0x7a9fc000 MEMATTR=0x78412018",
         "[    0.000000] Reserved memory: created CMA memory pool at 0x00000000dc000000, size 512 MiB",
+        "[    0.000000] Zone ranges: DMA32 [mem 0x0000000080000000-0x00000000ffffffff] Normal [mem 0x0000000100000000-0x000000047fffffff]",
         "[    0.001219] psci: PSCIv1.1 detected in firmware.",
+        "[    0.001844] percpu: Embedded 28 pages/cpu s74536 r8192 d32472 u114688",
+        "[    0.004190] pcpu-alloc: s74536 r8192 d32472 u114688 alloc=1*2097152",
         "[    0.008941] CPU1: Booted secondary processor 0x0000000100 [0x412fd050]",
         "[    0.011023] CPU2: Booted secondary processor 0x0000000200 [0x412fd050]",
         "[    0.013489] CPU3: Booted secondary processor 0x0000000300 [0x412fd050]",
@@ -1192,24 +1230,33 @@
         "[    0.021308] CPU6: Booted secondary processor 0x0000000600 [0x412fd070]",
         "[    0.024112] CPU7: Booted secondary processor 0x0000000700 [0x412fd080]",
         "[    0.024290] smp: Brought up 1 node, 8 CPUs",
+        "[    0.041902] NET: Registered PF_NETLINK/PF_ROUTE protocol family",
         "[    0.068231] PCI: CLS 64 bytes, default 64",
+        "[    0.094112] iommu: Default domain type: Translated",
         "[    0.128409] SCSI subsystem initialized",
+        "[    0.154882] libata version 3.00 loaded.",
         "[    0.194881] Bluetooth: Core ver 2.22",
         "[    0.231044] NET: Registered PF_INET6 protocol family",
         "[    0.289102] nvme nvme0: pci function 0000:01:00.0 (FRX-NVMe-512GB)",
         "[    0.341098] nvme0: p1 p2 p3 p4 p5 p6 (super, userdata, metadata, boot, vendor)",
+        "[    0.402194] dm: 253:0: crypt: using iv=essiv:sha256:32",
         "[    0.459012] binder: binder_alloc: initialized for Android IPC",
+        "[    0.512004] ashmem: initialized (FRX shared memory allocator)",
         "[    0.584110] init: init first stage started!",
+        "[    0.649118] init: Running /system/bin/first_stage_init",
         "[    0.719004] init: [libfs_mgr] Mounting /system from /dev/block/dm-0 (erofs, ro)",
         "[    0.794112] init: [libfs_mgr] Mounting /vendor from /dev/block/dm-1 (erofs, ro)",
+        "[    0.838910] init: [libfs_mgr] Mounting /product from /dev/block/dm-2 (erofs, ro)",
         "[    0.882019] selinux: SELinux: Loaded policy from /vendor/etc/selinux/precompiled_sepolicy",
         "[    0.964881] selinux: SELinux: Enforcing mode enabled (FRX_POLICY_V25)",
         "[    1.052910] init: init second stage started!",
+        "[    1.149002] init: Parsing /system/etc/init/hw/init.frx_one.rc...",
         "[    1.284912] apexd: Scanning /system/apex for pre-installed APEX packages",
         "[    1.419002] apexd: Activated 44 APEX packages (com.android.art, com.android.media, com.frx.hal)",
         "[    1.590128] servicemanager: Starting Android Binder ServiceManager",
-        "[    1.912044] [FRX-HAL] android.hardware.graphics.composer3 -> WebGL/DOM Compositor",
-        "[    2.084119] [FRX-HAL] android.hardware.camera.provider@2.7 -> WebRTC MediaStream",
+        "[    1.741908] hwservicemanager: Starting Android HIDL / AIDL ServiceManager",
+        "[    1.912044] [FRX-HAL] android.hardware.graphics.composer3 -> 1080x2400@120Hz Compositor",
+        "[    2.084119] [FRX-HAL] android.hardware.camera.provider@2.7 -> Multi-Mode Camera HAL",
         "[    2.241908] [FRX-HAL] android.hardware.audio@7.1 -> WebAudio Synthesizer",
         "[    2.419002] [FRX-HAL] android.hardware.biometrics.fingerprint -> Ultrasonic Touch ID",
         "[    2.648120] SurfaceFlinger: SurfaceFlinger is starting (120Hz VSYNC active)",
@@ -1218,30 +1265,34 @@
         "[    3.582910] SystemServer: Entered the Android system server!",
         "[    3.841029] PackageManager: Scanning /system/app & /data/app (21 system packages verified)",
         "[    4.190442] ActivityManager: Start proc com.android.systemui for service SystemUIService",
-        "[    4.512883] ConnectivityService: FRX 5G Virtual Modem & Offline Cache Engine online",
+        "[    4.512883] ConnectivityService: FRX 5G Virtual Modem & Offline ServiceWorker online",
         "[    4.890112] WindowManager: Display 0 initialized (1080x2400 @ 120Hz)",
         "[    5.214009] NVRAMSyncService: User profile 'RYFN888' mounted on /data/user/0",
         "[    5.540192] SurfaceFlinger: Boot is finished. Handing off to FRX BootAnimation..."
       ];
 
+      const intervalMs = verbosePace === "slow" ? 190 : verbosePace === "fast" ? 55 : 115;
       let idx = 0;
+      counter.textContent = `0/${logs.length}`;
+
       verboseTimer = setInterval(() => {
         if (idx < logs.length) {
           const line = document.createElement("div");
           line.textContent = logs[idx];
           stream.appendChild(line);
-          if (stream.children.length > 44) stream.removeChild(stream.firstChild);
-          if (idx > 38) label.textContent = "ANDROID_SYSTEM_SERVER // STARTING SERVICES";
-          else if (idx > 25) label.textContent = "INIT_SECOND_STAGE // SELINUX & APEXD";
+          if (stream.children.length > 52) stream.removeChild(stream.firstChild);
           idx++;
+          counter.textContent = `${idx}/${logs.length}`;
+          if (idx > 44) label.textContent = "ANDROID_SYSTEM_SERVER // STARTING SERVICES";
+          else if (idx > 28) label.textContent = "INIT_SECOND_STAGE // SELINUX & APEXD";
         } else {
           clearInterval(verboseTimer);
           setTimeout(() => {
             stage.classList.add("hidden");
             startAndroidSplashBoot();
-          }, 420);
+          }, 450);
         }
-      }, 135);
+      }, intervalMs);
     }
 
     // =========================================================================
@@ -1268,7 +1319,7 @@
       const textTimer = setInterval(() => {
         sIdx++;
         if (sIdx < stages.length) statusTxt.textContent = stages[sIdx];
-      }, 900);
+      }, 950);
 
       setTimeout(() => {
         clearInterval(textTimer);
@@ -1283,7 +1334,7 @@
             enterOperatingSystem();
           }
         }, 500);
-      }, 3700);
+      }, 4200);
     }
 
     function completeSetupWizard() {
@@ -1310,7 +1361,7 @@
     }
 
     // =========================================================================
-    // 8. SYSTEM PREFERENCES, LOCK SCREEN, PIN & MULTI-PAGE HOME GESTURES
+    // 8. SYSTEM PREFERENCES, LOCK SCREEN, PIN & HOME LAYOUT EDITOR
     // =========================================================================
     function toggleDesktopFullscreen() {
       document.body.classList.toggle("desktop-fullscreen");
@@ -1319,6 +1370,7 @@
     function applySystemPreferences() {
       document.documentElement.classList.toggle("dark", osState.darkMode);
       document.documentElement.style.setProperty("--anim-scale", osState.animScale);
+      document.documentElement.style.setProperty("--icon-radius", osState.iconRadius || "28%");
 
       const wpEl = document.getElementById("os-wallpaper");
       if (osState.customWallpaper) {
@@ -1339,6 +1391,28 @@
       document.getElementById("sb-bt-icon").classList.toggle("hidden", !osState.quickSettings.bluetooth);
       document.getElementById("sb-alarm-icon").classList.toggle("hidden", !osState.alarms.some((a) => a.enabled));
       document.getElementById("sb-battery-pct").textContent = `${osState.batteryLevel}%`;
+    }
+
+    function setHomeEditMode(active) {
+      homeEditMode = active;
+      document.getElementById("home-screen").classList.toggle("home-editing", active);
+      document.getElementById("home-edit-bar").classList.toggle("hidden", !active);
+      document.getElementById("home-done-edit-btn").classList.toggle("hidden", !active);
+      renderHomeAndDrawer();
+    }
+
+    function setIconShape(radius) {
+      osState.iconRadius = radius;
+      applySystemPreferences();
+      saveNvramState();
+    }
+
+    function resetHomeLayout() {
+      osState.installedApps = [...DEFAULT_OS_STATE.installedApps];
+      osState.iconRadius = "28%";
+      applySystemPreferences();
+      renderHomeAndDrawer();
+      saveNvramState();
     }
 
     function updateBrightness(val, persist = true) {
@@ -1482,7 +1556,7 @@
       document.getElementById("page-dot-1").className = idx === 1 ? "w-2 h-2 rounded-full bg-white transition-all" : "w-1.5 h-1.5 rounded-full bg-white/40 transition-all";
     }
 
-    // Gesture Engine (Horizontal Home Swipe, Vertical Drawer/Shade, Left & Right Edge Predictive Back)
+    // Gesture Engine
     (function setupGestureEngine() {
       const frame = document.getElementById("os-device-frame");
       frame.addEventListener("pointerdown", (e) => {
@@ -1499,7 +1573,6 @@
         setTimeout(() => dot.remove(), 360);
       });
 
-      // Lock screen swipe up
       const ls = document.getElementById("lock-screen");
       let lsStartY = 0;
       ls.addEventListener("touchstart", (e) => (lsStartY = e.touches[0].clientY), { passive: true });
@@ -1508,7 +1581,6 @@
         if (lsStartY - e.changedTouches[0].clientY > 60) attemptUnlock();
       });
 
-      // Status bar pull down
       const sb = document.getElementById("android-status-bar");
       sb.addEventListener("click", () => openQuickSettings(false));
       let sbY = 0;
@@ -1517,7 +1589,6 @@
         if (e.changedTouches[0].clientY - sbY > 25) openQuickSettings(e.changedTouches[0].clientY - sbY > 110);
       });
 
-      // Home screen swipe (Up=Drawer, Down=Shade, Left/Right=Desktop Pages)
       const home = document.getElementById("home-screen");
       let hStartX = 0, hStartY = 0;
       home.addEventListener("touchstart", (e) => {
@@ -1525,6 +1596,7 @@
         hStartY = e.touches[0].clientY;
       }, { passive: true });
       home.addEventListener("touchend", (e) => {
+        if (homeEditMode) return;
         const dx = e.changedTouches[0].clientX - hStartX;
         const dy = e.changedTouches[0].clientY - hStartY;
         if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 55) {
@@ -1536,7 +1608,6 @@
         }
       });
 
-      // Predictive Left & Right Edge Back Swipe inside Apps
       const appWin = document.getElementById("app-window");
       const leftPill = document.getElementById("predictive-back-left");
       const rightPill = document.getElementById("predictive-back-right");
@@ -1579,7 +1650,7 @@
     })();
 
     // =========================================================================
-    // 9. HOME SCREEN, APP SHORTCUTS, DRAWER, NAVIGATION & RECENTS
+    // 9. HOME SCREEN, DRAG REORDER, APP SHORTCUTS, DRAWER & RECENTS
     // =========================================================================
     function renderNavigationBar() {
       const bar = document.getElementById("android-navbar");
@@ -1612,6 +1683,7 @@
       }
     }
 
+    let draggedAppId = null;
     function renderHomeAndDrawer() {
       const page0 = document.getElementById("home-page-0");
       const page1 = document.getElementById("home-page-1");
@@ -1620,14 +1692,17 @@
       page1.innerHTML = "";
       dockGrid.innerHTML = "";
 
-      const installed = ALL_APPS.filter((a) => osState.installedApps.includes(a.id));
+      const installed = osState.installedApps
+        .map((id) => ALL_APPS.find((a) => a.id === id))
+        .filter(Boolean);
+
       installed.filter((a) => a.dock).slice(0, 5).forEach((app) => {
-        dockGrid.appendChild(buildAppIconNode(app, false));
+        dockGrid.appendChild(buildAppIconNode(app, false, false));
       });
 
       const nonDock = installed.filter((a) => !a.dock);
-      nonDock.slice(0, 12).forEach((app) => page0.appendChild(buildAppIconNode(app, true)));
-      nonDock.slice(12, 24).forEach((app) => page1.appendChild(buildAppIconNode(app, true)));
+      nonDock.slice(0, 12).forEach((app) => page0.appendChild(buildAppIconNode(app, true, true)));
+      nonDock.slice(12, 24).forEach((app) => page1.appendChild(buildAppIconNode(app, true, true)));
 
       renderAppDrawer(document.getElementById("drawer-search-input")?.value || "");
     }
@@ -1645,30 +1720,56 @@
       const drawerGrid = document.getElementById("drawer-grid");
       drawerGrid.innerHTML = "";
       const q = filterQuery.trim().toLowerCase();
-      ALL_APPS.filter((a) => osState.installedApps.includes(a.id))
+      osState.installedApps
+        .map((id) => ALL_APPS.find((a) => a.id === id))
+        .filter(Boolean)
         .filter((a) => currentDrawerCat === "all" || a.cat === currentDrawerCat)
         .filter((a) => a.name.toLowerCase().includes(q) || a.id.includes(q))
         .forEach((app) => {
-          drawerGrid.appendChild(buildAppIconNode(app, true));
+          drawerGrid.appendChild(buildAppIconNode(app, true, false));
         });
     }
 
-    function buildAppIconNode(app, showTitle) {
+    function buildAppIconNode(app, showTitle, allowReorder) {
+      const wrap = document.createElement("div");
+      wrap.className = "relative flex flex-col items-center justify-center";
+
+      if (allowReorder) {
+        wrap.draggable = homeEditMode;
+        wrap.ondragstart = () => { draggedAppId = app.id; };
+        wrap.ondragover = (e) => { if (homeEditMode) e.preventDefault(); };
+        wrap.ondrop = (e) => {
+          e.preventDefault();
+          if (!homeEditMode || !draggedAppId || draggedAppId === app.id) return;
+          const arr = osState.installedApps;
+          const fromIdx = arr.indexOf(draggedAppId);
+          const toIdx = arr.indexOf(app.id);
+          if (fromIdx > -1 && toIdx > -1) {
+            arr.splice(fromIdx, 1);
+            arr.splice(toIdx, 0, draggedAppId);
+            saveNvramState();
+            renderHomeAndDrawer();
+          }
+          draggedAppId = null;
+        };
+      }
+
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "flex flex-col items-center justify-center gap-1.5 focus:outline-none";
+      btn.className = "wiggle-target flex flex-col items-center justify-center gap-1.5 focus:outline-none";
 
       let holdTimer = null;
       btn.onpointerdown = () => {
         holdTimer = setTimeout(() => {
           holdTimer = null;
           openAppShortcuts(app);
-        }, 480);
+        }, 460);
       };
       btn.onpointerup = () => {
         if (holdTimer) {
           clearTimeout(holdTimer);
           holdTimer = null;
+          if (homeEditMode) return;
           AudioEngine.playTone(540, 0.035, "sine", 0.04);
           toggleAppDrawer(false);
           openApp(app.id);
@@ -1679,12 +1780,28 @@
       };
 
       btn.innerHTML = `
-        <div class="w-13 h-13 sm:w-14 sm:h-14 w-[52px] h-[52px] squircle flex items-center justify-center" style="background: ${app.bg}">
+        <div class="w-[52px] h-[52px] sm:w-14 sm:h-14 app-icon-shape flex items-center justify-center" style="background: ${app.bg}">
           ${app.svg}
         </div>
         ${showTitle ? `<span class="text-[11px] font-medium text-white drop-shadow truncate max-w-[72px]">${app.name}</span>` : ""}
       `;
-      return btn;
+      wrap.appendChild(btn);
+
+      if (homeEditMode && allowReorder) {
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "absolute -top-1.5 right-1 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow";
+        rmBtn.textContent = "✕";
+        rmBtn.onclick = (e) => {
+          e.stopPropagation();
+          osState.installedApps = osState.installedApps.filter((id) => id !== app.id);
+          saveNvramState();
+          renderHomeAndDrawer();
+        };
+        wrap.appendChild(rmBtn);
+      }
+
+      return wrap;
     }
 
     function openAppShortcuts(app) {
@@ -1701,6 +1818,7 @@
       actionsEl.innerHTML = "";
       const list = [
         ...(app.shortcuts || []),
+        { label: "編輯主畫面排版與圖標", action: () => setHomeEditMode(true) },
         { label: "應用程式資訊 (App Info)", action: () => { openApp("settings"); renderSettingsApp(document.getElementById("app-window"), "apps"); } }
       ];
       list.forEach((sc) => {
@@ -1775,7 +1893,7 @@
               <button class="w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500/80 text-xs flex items-center justify-center" onclick="event.stopPropagation(); killRecentTask('${app.id}')">✕</button>
             </div>
             <div class="my-auto flex flex-col items-center text-center">
-              <div class="w-16 h-16 squircle flex items-center justify-center mb-3" style="background:${app.bg}">${app.svg}</div>
+              <div class="w-16 h-16 app-icon-shape flex items-center justify-center mb-3" style="background:${app.bg}">${app.svg}</div>
               <span class="text-xs text-slate-300">點擊切換回 ${app.name}</span>
             </div>
             <div class="text-[9.5px] font-mono text-center text-slate-500">PID ${1200 + id.length * 37} • ART_ACTIVE</div>
@@ -1847,9 +1965,9 @@
       ctx.fillText(`CEO: ${osState.ceoName} | ${new Date().toLocaleString("zh-TW")}`, 36, 398);
 
       const dataUrl = canvas.toDataURL("image/png");
-      osState.photos.unshift({ id: "scr-" + Date.now(), name: `Screenshot_${Date.now()}.png`, dataUrl, date: new Date().toLocaleString("zh-TW") });
+      osState.photos.unshift({ id: "scr-" + Date.now(), name: `Screenshot_${Date.now()}.png`, mode: "SCREENSHOT", zoom: "1.0x", dataUrl, date: new Date().toLocaleString("zh-TW") });
       saveNvramState();
-      showHeadsUpBanner("FRX 系統截圖", "已儲存螢幕截圖至相簿", "點擊開啟相簿檢視與編輯");
+      showHeadsUpBanner("FRX 系統截圖", "已儲存螢幕截圖至相簿", "點擊開啟相簿檢視");
     }
 
     function toggleQuickTile(key) {
@@ -2005,9 +2123,12 @@
     }
 
     // =========================================================================
-    // 11. 20+ COMPLETE NATIVE ANDROID APPLICATIONS
+    // 11. 21 COMPLETE NATIVE ANDROID APPLICATIONS (WITH PRO CAMERA ENGINE)
     // =========================================================================
     function stopCamera() {
+      if (videoCaptureTimer) { clearInterval(videoCaptureTimer); videoCaptureTimer = null; }
+      isCapturingVideo = false;
+      videoElapsedSec = 0;
       if (cameraStream) {
         cameraStream.getTracks().forEach((t) => t.stop());
         cameraStream = null;
@@ -2059,9 +2180,216 @@
       (handlers[appId] || closeActiveApp)();
     }
 
-    // --- APP 1: PHONE ---
-    let phoneBuffer = "";
-    let activeCallTimer = null;
+    // --- APP 5: PRO CAMERA (ZOOM 0.6x-5x, PHOTO, PORTRAIT, VIDEO, PANORAMA, SLO-MO, TIME-LAPSE) ---
+    const CAMERA_MODES = [
+      { id: "photo", label: "拍照" },
+      { id: "portrait", label: "人像" },
+      { id: "video", label: "錄影" },
+      { id: "panorama", label: "全景" },
+      { id: "slomo", label: "慢動作" },
+      { id: "timelapse", label: "縮時攝影" }
+    ];
+
+    async function renderCameraApp(win) {
+      const modeInfo = CAMERA_MODES.find((m) => m.id === cameraMode) || CAMERA_MODES[0];
+      const combinedFilter = `${cameraFilter} ${cameraMode === "portrait" ? "contrast(1.15) saturate(1.2)" : ""}`.trim();
+
+      win.innerHTML = `
+        <div class="w-full h-full bg-black text-white flex flex-col justify-between p-3.5">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[9.5px] font-mono px-2 py-1 rounded-full bg-white/10 text-sky-400 truncate">${modeInfo.label.toUpperCase()} • ${cameraZoom.toFixed(1)}x</span>
+            <div class="flex items-center gap-1">
+              <button onclick="cameraGrid=!cameraGrid; renderCameraApp(document.getElementById('app-window'))" class="text-[9.5px] px-2 py-1 rounded-full bg-white/10">網格:${cameraGrid ? "開" : "關"}</button>
+              <button onclick="cycleCameraFilter()" class="text-[9.5px] px-2 py-1 rounded-full bg-white/10">濾鏡</button>
+              <button onclick="closeActiveApp()" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs">✕</button>
+            </div>
+          </div>
+
+          <!-- Viewfinder -->
+          <div class="relative flex-1 my-2.5 rounded-3xl overflow-hidden bg-slate-900 border border-white/10 flex items-center justify-center">
+            <video id="cam-video-el" autoplay playsinline muted class="w-full h-full object-cover transition-transform duration-200" style="filter:${combinedFilter}; transform:scale(${cameraZoom})"></video>
+            <canvas id="cam-canvas-el" class="hidden"></canvas>
+
+            ${cameraMode === "portrait" ? `<div class="pointer-events-none absolute inset-6 rounded-full border-2 border-dashed border-amber-300/60 flex items-end justify-center pb-2"><span class="text-[10px] font-mono px-2 py-0.5 rounded bg-black/60 text-amber-300">PORTRAIT BOKEH f/1.4</span></div>` : ""}
+            ${cameraMode === "panorama" ? `<div class="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-16 border-y border-sky-400/70 bg-sky-500/10 flex items-center justify-center"><span class="text-[10px] font-mono text-sky-200">PANORAMA SWEEP HORIZON ALIGN</span></div>` : ""}
+            ${cameraMode === "slomo" ? `<div class="pointer-events-none absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-purple-500/80 text-[9.5px] font-mono">SLO-MO 240 FPS</div>` : ""}
+            ${cameraMode === "timelapse" ? `<div class="pointer-events-none absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-amber-500/80 text-slate-950 font-bold text-[9.5px] font-mono">TIME-LAPSE 15x</div>` : ""}
+
+            ${isCapturingVideo ? `<div class="pointer-events-none absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-mono flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-white animate-pulse"></span><span id="cam-rec-clock">00:00</span></div>` : ""}
+
+            ${cameraGrid ? `<div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3"><div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div><div class="border-r border-white/20"></div><div class="border-r border-white/20"></div><div></div></div>` : ""}
+
+            <div id="cam-no-hw" class="hidden absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-gradient-to-br from-slate-900 via-sky-950 to-black">
+              <div class="text-xs font-bold">FRX 虛擬三攝感光元件 (${modeInfo.label})</div>
+              <div class="text-[11px] text-slate-400 mt-1">支援 0.6x 超廣角至 5x 潛望變焦，按下快門即可存入相簿</div>
+            </div>
+
+            <div id="cam-shutter-flash" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-150"></div>
+          </div>
+
+          <!-- Zoom Presets + Slider -->
+          <div class="flex items-center justify-center gap-2 mb-2">
+            ${[0.6, 1.0, 2.0, 5.0].map((z) => `
+              <button onclick="setCameraZoom(${z})" class="px-2.5 py-1 rounded-full text-[10.5px] font-mono transition ${Math.abs(cameraZoom - z) < 0.05 ? "bg-amber-400 text-slate-950 font-bold" : "bg-white/10 text-white/80"}">${z}x</button>
+            `).join("")}
+            <input type="range" min="0.6" max="5" step="0.1" value="${cameraZoom}" oninput="setCameraZoom(Number(this.value))" class="w-24 accent-amber-400 h-1 bg-white/20 rounded-lg cursor-pointer" />
+          </div>
+
+          <!-- Camera Mode Selector Strip -->
+          <div class="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar py-1.5 px-1">
+            ${CAMERA_MODES.map((m) => `
+              <button onclick="cameraMode='${m.id}'; renderCameraApp(document.getElementById('app-window'))" class="px-2.5 py-1 rounded-full text-[11px] shrink-0 transition ${cameraMode === m.id ? "bg-sky-500 text-white font-bold" : "text-slate-400 hover:text-white"}">${m.label}</button>
+            `).join("")}
+          </div>
+
+          <!-- Shutter & Switch Controls -->
+          <div class="flex items-center justify-around py-1.5">
+            <button onclick="openApp('gallery')" class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 overflow-hidden flex items-center justify-center">
+              ${osState.photos.length > 0 ? `<img src="${osState.photos[0].dataUrl}" class="w-full h-full object-cover"/>` : `<svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`}
+            </button>
+
+            <button onclick="triggerCameraShutter()" class="w-16 h-16 rounded-full border-4 border-white p-1 active:scale-90 transition flex items-center justify-center">
+              <div class="${["video", "slomo", "timelapse"].includes(cameraMode) ? (isCapturingVideo ? "w-6 h-6 rounded-sm bg-rose-500" : "w-full h-full rounded-full bg-rose-500") : "w-full h-full rounded-full bg-white"} transition-all"></div>
+            </button>
+
+            <button onclick="cameraFacing=cameraFacing==='environment'?'user':'environment'; renderCameraApp(document.getElementById('app-window'))" class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11A8.1 8.1 0 004.5 9M4 5v4h4M4 13a8.1 8.1 0 0015.5 2m.5 4v-4h-4"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacing }, audio: false });
+        const vid = document.getElementById("cam-video-el");
+        if (vid) vid.srcObject = cameraStream;
+      } catch (e) {
+        document.getElementById("cam-no-hw")?.classList.remove("hidden");
+      }
+    }
+
+    function setCameraZoom(z) {
+      cameraZoom = Math.min(5, Math.max(0.6, Number(z.toFixed(1))));
+      renderCameraApp(document.getElementById("app-window"));
+    }
+
+    function cycleCameraFilter() {
+      const filters = ["none", "contrast(1.25) saturate(1.3)", "grayscale(1)", "sepia(0.65)"];
+      cameraFilter = filters[(filters.indexOf(cameraFilter) + 1) % filters.length];
+      renderCameraApp(document.getElementById("app-window"));
+    }
+
+    function triggerCameraShutter() {
+      const isVideoMode = ["video", "slomo", "timelapse"].includes(cameraMode);
+      if (isVideoMode) {
+        if (!isCapturingVideo) {
+          isCapturingVideo = true;
+          videoElapsedSec = 0;
+          AudioEngine.playTone(760, 0.08, "triangle", 0.09);
+          renderCameraApp(document.getElementById("app-window"));
+          videoCaptureTimer = setInterval(() => {
+            videoElapsedSec++;
+            const clk = document.getElementById("cam-rec-clock");
+            if (clk) {
+              const mm = String(Math.floor(videoElapsedSec / 60)).padStart(2, "0");
+              const ss = String(videoElapsedSec % 60).padStart(2, "0");
+              clk.textContent = `${mm}:${ss}`;
+            }
+          }, 1000);
+          return;
+        } else {
+          clearInterval(videoCaptureTimer);
+          videoCaptureTimer = null;
+          isCapturingVideo = false;
+          AudioEngine.playTone(540, 0.08, "triangle", 0.09);
+        }
+      } else {
+        AudioEngine.playTone(920, 0.05, "square", 0.08);
+        const flash = document.getElementById("cam-shutter-flash");
+        if (flash) { flash.style.opacity = "0.9"; setTimeout(() => (flash.style.opacity = "0"), 130); }
+      }
+
+      const vid = document.getElementById("cam-video-el");
+      const canvas = document.getElementById("cam-canvas-el");
+      canvas.width = cameraMode === "panorama" ? 640 : 480;
+      canvas.height = cameraMode === "panorama" ? 320 : 640;
+      const ctx = canvas.getContext("2d");
+      ctx.filter = cameraFilter;
+
+      if (cameraStream && vid && vid.readyState >= 2) {
+        ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        g.addColorStop(0, "#0284c7");
+        g.addColorStop(1, "#0f172a");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 22px monospace";
+        ctx.fillText(`FRX ${cameraMode.toUpperCase()} (${cameraZoom.toFixed(1)}x)`, 28, canvas.height / 2 - 10);
+        ctx.fillStyle = "#3ddc84";
+        ctx.font = "13px monospace";
+        ctx.fillText(new Date().toLocaleString("zh-TW"), 28, canvas.height / 2 + 22);
+      }
+
+      const modeTag = cameraMode.toUpperCase();
+      const ext = isVideoMode ? "mp4" : "jpg";
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+      osState.photos.unshift({
+        id: "p-" + Date.now(),
+        name: `${modeTag}_${Date.now()}.${ext}`,
+        mode: modeTag,
+        zoom: `${cameraZoom.toFixed(1)}x`,
+        dataUrl,
+        date: new Date().toLocaleString("zh-TW")
+      });
+      if (osState.photos.length > 14) osState.photos.pop();
+      saveNvramState();
+      renderCameraApp(document.getElementById("app-window"));
+    }
+
+    // --- APP 6: GALLERY ---
+    function renderGalleryApp(win) {
+      win.innerHTML = `
+        <div class="w-full h-full flex flex-col">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+            <h2 class="text-base font-bold">FRX 相簿</h2>
+            <button onclick="openApp('camera')" class="px-3 py-1 rounded-full bg-sky-500 text-white text-xs">開啟相機</button>
+          </div>
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-5">
+            <div>
+              <div class="text-xs font-semibold text-slate-400 mb-2">DCIM / Camera & Captures (${osState.photos.length})</div>
+              <div class="grid grid-cols-2 gap-3">
+                ${osState.photos.length === 0 ? `<div class="col-span-2 py-8 text-center text-xs text-slate-400">尚無相片或錄影，請使用相機拍攝</div>` : osState.photos.map((p, i) => `
+                  <div class="relative rounded-2xl overflow-hidden aspect-[3/4] bg-slate-900 border border-white/10">
+                    <img src="${p.dataUrl}" class="w-full h-full object-cover" />
+                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-[9px] font-mono text-sky-300">${p.mode || "PHOTO"} • ${p.zoom || "1.0x"}</span>
+                    <div class="absolute inset-x-0 bottom-0 p-2 bg-black/75 flex justify-between gap-1">
+                      <button onclick="osState.customWallpaper=osState.photos[${i}].dataUrl; applySystemPreferences(); saveNvramState(); showHeadsUpBanner('FRX 桌面','已設為主畫面桌布','')" class="text-[10px] px-2 py-1 rounded bg-sky-500 text-white">設為桌布</button>
+                      <button onclick="osState.photos.splice(${i},1); saveNvramState(); renderGalleryApp(document.getElementById('app-window'))" class="text-[10px] px-2 py-1 rounded bg-rose-500 text-white">刪除</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-400 mb-2">內建系統桌布 (6 款)</div>
+              <div class="grid grid-cols-2 gap-3">
+                ${WALLPAPERS.map((w) => `
+                  <button onclick="osState.customWallpaper=null; osState.wallpaperId='${w.id}'; applySystemPreferences(); saveNvramState(); renderGalleryApp(document.getElementById('app-window'))" class="h-24 rounded-2xl p-3 flex items-end border-2 ${!osState.customWallpaper && osState.wallpaperId === w.id ? "border-sky-400" : "border-transparent"}" style="background:${w.css}">
+                    <span class="text-[11px] font-semibold text-white">${w.name}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- APP 1 & 2: PHONE & MESSAGES ---
+    let phoneBuffer = "", activeCallTimer = null, activeThreadIdx = 0;
     function renderPhoneApp(win) {
       const keys = [
         { d: "1", s: "" }, { d: "2", s: "ABC" }, { d: "3", s: "DEF" },
@@ -2078,27 +2406,18 @@
             </div>
             ${osState.callLogs.map((c) => `
               <div onclick="phoneBuffer='${c.number}'; document.getElementById('dial-num').textContent=phoneBuffer" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-between text-xs cursor-pointer">
-                <div>
-                  <div class="font-semibold">${c.name}</div>
-                  <div class="text-[10px] text-slate-400">${c.number} • ${c.type}</div>
-                </div>
+                <div><div class="font-semibold">${c.name}</div><div class="text-[10px] text-slate-400">${c.number} • ${c.type}</div></div>
                 <span class="text-[10px] text-slate-400">${c.time}</span>
               </div>
             `).join("")}
           </div>
-
           <div class="space-y-3">
             <div class="h-12 rounded-2xl bg-slate-100 dark:bg-white/5 px-4 flex items-center justify-between">
               <span id="dial-num" class="text-xl font-mono tracking-wider">${phoneBuffer || "輸入號碼"}</span>
               <button onclick="phoneBuffer=phoneBuffer.slice(0,-1); document.getElementById('dial-num').textContent=phoneBuffer||'輸入號碼'" class="px-2 py-1 text-slate-400">⌫</button>
             </div>
             <div class="grid grid-cols-3 gap-2">
-              ${keys.map((k) => `
-                <button onclick="pressDialDigit('${k.d}')" class="h-12 rounded-2xl bg-slate-200/70 dark:bg-white/10 active:scale-90 flex flex-col items-center justify-center transition">
-                  <span class="text-base font-semibold leading-none">${k.d}</span>
-                  <span class="text-[8px] text-slate-400 mt-0.5">${k.s}</span>
-                </button>
-              `).join("")}
+              ${keys.map((k) => `<button onclick="pressDialDigit('${k.d}')" class="h-12 rounded-2xl bg-slate-200/70 dark:bg-white/10 active:scale-90 flex flex-col items-center justify-center transition"><span class="text-base font-semibold leading-none">${k.d}</span><span class="text-[8px] text-slate-400 mt-0.5">${k.s}</span></button>`).join("")}
             </div>
             <button onclick="startActiveCall()" class="w-full py-3 rounded-full bg-emerald-500 text-white font-bold text-sm shadow-lg active:scale-95 transition">撥出通話</button>
           </div>
@@ -2115,7 +2434,6 @@
       osState.callLogs.unshift({ name: customName, number: target, type: "撥出", time: "剛剛" });
       phoneBuffer = "";
       saveNvramState(false);
-
       const win = document.getElementById("app-window");
       let secs = 0;
       win.innerHTML = `
@@ -2126,11 +2444,6 @@
             <p class="text-xs text-slate-300 mt-1">${target}</p>
             <p id="call-timer-txt" class="text-sm font-mono text-sky-300 mt-2">通話中 • 00:00</p>
           </div>
-          <div class="grid grid-cols-3 gap-4 w-full max-w-[240px] text-center text-[11px]">
-            <div class="p-3 rounded-2xl bg-white/10">靜音</div>
-            <div class="p-3 rounded-2xl bg-white/10">鍵盤</div>
-            <div class="p-3 rounded-2xl bg-white/10">擴音</div>
-          </div>
           <button onclick="clearInterval(activeCallTimer); renderPhoneApp(document.getElementById('app-window'))" class="w-16 h-16 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-xl active:scale-90">
             <svg class="w-7 h-7 rotate-[135deg]" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
           </button>
@@ -2138,32 +2451,21 @@
       `;
       activeCallTimer = setInterval(() => {
         secs++;
-        const m = String(Math.floor(secs / 60)).padStart(2, "0");
-        const s = String(secs % 60).padStart(2, "0");
         const el = document.getElementById("call-timer-txt");
-        if (el) el.textContent = `通話中 • ${m}:${s}`;
+        if (el) el.textContent = `通話中 • ${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
         else clearInterval(activeCallTimer);
       }, 1000);
     }
 
-    // --- APP 2: MESSAGES ---
-    let activeThreadIdx = 0;
     function renderMessagesApp(win) {
       const thread = osState.messages[activeThreadIdx] || osState.messages[0];
       win.innerHTML = `
         <div class="w-full h-full flex flex-col">
           <div class="px-4 py-2.5 border-b border-slate-200 dark:border-white/10 flex items-center gap-2 overflow-x-auto no-scrollbar">
-            ${osState.messages.map((t, i) => `
-              <button onclick="activeThreadIdx=${i}; renderMessagesApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full text-xs shrink-0 ${i === activeThreadIdx ? "bg-sky-500 text-white font-semibold" : "bg-slate-200 dark:bg-white/10"}">${t.sender}</button>
-            `).join("")}
+            ${osState.messages.map((t, i) => `<button onclick="activeThreadIdx=${i}; renderMessagesApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full text-xs shrink-0 ${i === activeThreadIdx ? "bg-sky-500 text-white font-semibold" : "bg-slate-200 dark:bg-white/10"}">${t.sender}</button>`).join("")}
           </div>
           <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
-            ${thread.history.map((m) => `
-              <div class="flex flex-col ${m.from === "me" ? "items-end" : "items-start"}">
-                <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${m.from === "me" ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-white/10"}">${m.text}</div>
-                <span class="text-[9px] text-slate-400 mt-1">${m.time}</span>
-              </div>
-            `).join("")}
+            ${thread.history.map((m) => `<div class="flex flex-col ${m.from === "me" ? "items-end" : "items-start"}"><div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${m.from === "me" ? "bg-sky-500 text-white" : "bg-slate-200 dark:bg-white/10"}">${m.text}</div><span class="text-[9px] text-slate-400 mt-1">${m.time}</span></div>`).join("")}
           </div>
           <form onsubmit="sendRcsMessage(event)" class="p-3 border-t border-slate-200 dark:border-white/10 flex gap-2">
             <input id="rcs-input" type="text" placeholder="輸入 RCS 加密訊息..." class="flex-1 h-10 px-4 rounded-full bg-slate-100 dark:bg-white/10 text-xs focus:outline-none" />
@@ -2179,15 +2481,9 @@
       osState.messages[activeThreadIdx].history.push({ from: "me", text, time: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" }) });
       saveNvramState();
       renderMessagesApp(document.getElementById("app-window"));
-      setTimeout(() => {
-        osState.messages[activeThreadIdx].history.push({ from: "them", text: `收到執行長指示：「${text}」，FRX 團隊已立即執行。`, time: new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" }) });
-        saveNvramState(false);
-        if (activeAppId === "messages") renderMessagesApp(document.getElementById("app-window"));
-        else showHeadsUpBanner(osState.messages[activeThreadIdx].sender, "新回覆訊息", text);
-      }, 850);
     }
 
-    // --- APP 3 & 4: CHROME BROWSER & FRX PORTAL ---
+    // --- APP 3 & 4: BROWSER & FRX PORTAL ---
     function renderBrowserApp(win, initialUrl) {
       win.innerHTML = `
         <div class="w-full h-full flex flex-col">
@@ -2231,139 +2527,13 @@
               <div class="text-xs font-mono text-amber-400">OFFLINE EXECUTIVE CACHE MODE</div>
               <h2 class="text-2xl font-bold">FRX Corporation — 2026</h2>
               <p class="text-xs text-slate-300 leading-relaxed">目前裝置處於離線狀態。已載入執行長 ${osState.ceoName} 的本機企業概覽快取。</p>
-              <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs space-y-1.5 font-mono">
-                <div>PORTAL: https://frx-2026.vercel.app/</div>
-                <div>SYSTEM: FRX OS 2.5 (Android 15)</div>
-                <div>STATUS: ALL LOCAL MODULES OPERATIONAL</div>
-              </div>
             </div>
           `}
         </div>
       `;
     }
 
-    // --- APP 5 & 6: CAMERA & GALLERY ---
-    async function renderCameraApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full bg-black text-white flex flex-col justify-between p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/10 text-sky-400">CAMERA2 HAL3 • 50MP</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="cameraGrid=!cameraGrid; renderCameraApp(document.getElementById('app-window'))" class="text-[10px] px-2 py-1 rounded-full bg-white/10">網格: ${cameraGrid ? "開" : "關"}</button>
-              <button onclick="cycleCameraFilter()" class="text-[10px] px-2 py-1 rounded-full bg-white/10">濾鏡</button>
-              <button onclick="closeActiveApp()" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs">✕</button>
-            </div>
-          </div>
-
-          <div class="relative flex-1 my-3 rounded-3xl overflow-hidden bg-slate-900 border border-white/10 flex items-center justify-center">
-            <video id="cam-video-el" autoplay playsinline muted class="w-full h-full object-cover" style="filter:${cameraFilter}"></video>
-            <canvas id="cam-canvas-el" class="hidden"></canvas>
-            ${cameraGrid ? `<div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3"><div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div><div class="border-r border-white/20"></div><div class="border-r border-white/20"></div><div></div></div>` : ""}
-            <div id="cam-no-hw" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-900 via-sky-950 to-black">
-              <div class="text-xs font-bold">FRX 虛擬雙鏡頭感光元件</div>
-              <div class="text-[11px] text-slate-400 mt-1">點擊快門可生成高解析度相片並自動存入相簿</div>
-            </div>
-            <div id="cam-shutter-flash" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-150"></div>
-          </div>
-
-          <div class="flex items-center justify-around py-2">
-            <button onclick="openApp('gallery')" class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 overflow-hidden flex items-center justify-center">
-              ${osState.photos.length > 0 ? `<img src="${osState.photos[0].dataUrl}" class="w-full h-full object-cover"/>` : `<svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>`}
-            </button>
-            <button onclick="takeCameraSnapshot()" class="w-16 h-16 rounded-full border-4 border-white p-1 active:scale-90 transition">
-              <div class="w-full h-full rounded-full bg-white"></div>
-            </button>
-            <button onclick="cameraFacing=cameraFacing==='environment'?'user':'environment'; renderCameraApp(document.getElementById('app-window'))" class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11A8.1 8.1 0 004.5 9M4 5v4h4M4 13a8.1 8.1 0 0015.5 2m.5 4v-4h-4"/></svg>
-            </button>
-          </div>
-        </div>
-      `;
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacing }, audio: false });
-        const vid = document.getElementById("cam-video-el");
-        if (vid) vid.srcObject = cameraStream;
-      } catch (e) {
-        document.getElementById("cam-no-hw")?.classList.remove("hidden");
-      }
-    }
-
-    function cycleCameraFilter() {
-      const filters = ["none", "contrast(1.25) saturate(1.3)", "grayscale(1)", "sepia(0.65)"];
-      cameraFilter = filters[(filters.indexOf(cameraFilter) + 1) % filters.length];
-      renderCameraApp(document.getElementById("app-window"));
-    }
-
-    function takeCameraSnapshot() {
-      AudioEngine.playTone(920, 0.05, "square", 0.08);
-      const flash = document.getElementById("cam-shutter-flash");
-      if (flash) { flash.style.opacity = "0.9"; setTimeout(() => (flash.style.opacity = "0"), 130); }
-      const vid = document.getElementById("cam-video-el");
-      const canvas = document.getElementById("cam-canvas-el");
-      canvas.width = 480;
-      canvas.height = 640;
-      const ctx = canvas.getContext("2d");
-      ctx.filter = cameraFilter;
-      if (cameraStream && vid && vid.readyState >= 2) {
-        ctx.drawImage(vid, 0, 0, 480, 640);
-      } else {
-        const g = ctx.createLinearGradient(0, 0, 480, 640);
-        g.addColorStop(0, "#0284c7");
-        g.addColorStop(1, "#0f172a");
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 480, 640);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 24px monospace";
-        ctx.fillText("FRX CAMERA2 CAPTURE", 36, 300);
-        ctx.fillStyle = "#3ddc84";
-        ctx.font = "14px monospace";
-        ctx.fillText(new Date().toLocaleString("zh-TW"), 36, 336);
-      }
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-      osState.photos.unshift({ id: "p-" + Date.now(), name: `IMG_${Date.now()}.jpg`, dataUrl, date: new Date().toLocaleString("zh-TW") });
-      if (osState.photos.length > 12) osState.photos.pop();
-      saveNvramState();
-      renderCameraApp(document.getElementById("app-window"));
-    }
-
-    function renderGalleryApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col">
-          <div class="px-4 py-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
-            <h2 class="text-base font-bold">FRX 相簿</h2>
-            <button onclick="openApp('camera')" class="px-3 py-1 rounded-full bg-sky-500 text-white text-xs">拍攝相片</button>
-          </div>
-          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-5">
-            <div>
-              <div class="text-xs font-semibold text-slate-400 mb-2">DCIM / Camera & Screenshots (${osState.photos.length})</div>
-              <div class="grid grid-cols-2 gap-3">
-                ${osState.photos.length === 0 ? `<div class="col-span-2 py-8 text-center text-xs text-slate-400">尚無相片，請使用相機拍攝或截圖</div>` : osState.photos.map((p, i) => `
-                  <div class="relative rounded-2xl overflow-hidden aspect-[3/4] bg-slate-900 border border-white/10">
-                    <img src="${p.dataUrl}" class="w-full h-full object-cover" />
-                    <div class="absolute inset-x-0 bottom-0 p-2 bg-black/75 flex justify-between gap-1">
-                      <button onclick="osState.customWallpaper=osState.photos[${i}].dataUrl; applySystemPreferences(); saveNvramState(); showHeadsUpBanner('FRX 桌面','已設為主畫面桌布','')" class="text-[10px] px-2 py-1 rounded bg-sky-500 text-white">設為桌布</button>
-                      <button onclick="osState.photos.splice(${i},1); saveNvramState(); renderGalleryApp(document.getElementById('app-window'))" class="text-[10px] px-2 py-1 rounded bg-rose-500 text-white">刪除</button>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-            <div>
-              <div class="text-xs font-semibold text-slate-400 mb-2">內建系統桌布 (6 款)</div>
-              <div class="grid grid-cols-2 gap-3">
-                ${WALLPAPERS.map((w) => `
-                  <button onclick="osState.customWallpaper=null; osState.wallpaperId='${w.id}'; applySystemPreferences(); saveNvramState(); renderGalleryApp(document.getElementById('app-window'))" class="h-24 rounded-2xl p-3 flex items-end border-2 ${!osState.customWallpaper && osState.wallpaperId === w.id ? "border-sky-400" : "border-transparent"}" style="background:${w.css}">
-                    <span class="text-[11px] font-semibold text-white">${w.name}</span>
-                  </button>
-                `).join("")}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // --- APP 7: COMPREHENSIVE HIERARCHICAL ANDROID SETTINGS ---
+    // --- APP 7: SETTINGS ---
     let buildClickCounter = 0;
     function renderSettingsApp(win, page = "root") {
       const backBar = (title) => `
@@ -2386,26 +2556,12 @@
 
       if (page === "apps") {
         win.innerHTML = `<div class="w-full h-full flex flex-col">${backBar("應用程式管理 (" + osState.installedApps.length + ")")}<div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2 text-xs">
-          ${ALL_APPS.filter((a) => osState.installedApps.includes(a.id)).map((a) => `
+          ${osState.installedApps.map((id) => ALL_APPS.find((a) => a.id === id)).filter(Boolean).map((a) => `
             <div class="p-3 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between">
               <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background:${a.bg}">${a.svg}</div><div><div class="font-bold">${a.name}</div><div class="text-[10px] font-mono text-slate-400">com.frx.${a.id}</div></div></div>
               <span class="text-[10px] font-mono text-emerald-400">RUNNING</span>
             </div>
           `).join("")}
-        </div></div>`;
-        return;
-      }
-
-      if (page === "battery") {
-        win.innerHTML = `<div class="w-full h-full flex flex-col">${backBar("電池與效能")}<div class="p-4 space-y-3 text-xs">
-          <div class="p-5 rounded-3xl bg-gradient-to-r from-emerald-500/20 to-sky-500/20 border border-emerald-500/30 text-center">
-            <div class="text-4xl font-bold text-emerald-400">${osState.batteryLevel}%</div>
-            <div class="text-[11px] text-slate-300 mt-1">預計剩餘使用時間：約 18 小時 40 分鐘</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex justify-between items-center">
-            <span>超級省電模式</span>
-            <button onclick="toggleQuickTile('batterySaver'); renderSettingsApp(document.getElementById('app-window'),'battery')" class="px-3 py-1 rounded-full ${osState.batterySaver ? "bg-emerald-500 text-slate-950 font-bold" : "bg-white/10"}">${osState.batterySaver ? "已開啟" : "關閉"}</button>
-          </div>
         </div></div>`;
         return;
       }
@@ -2431,7 +2587,6 @@
             <div class="flex justify-between"><span class="text-slate-400">裝置名稱</span><span class="font-semibold">${osState.deviceName}</span></div>
             <div class="flex justify-between"><span class="text-slate-400">FRX OS 版本</span><span class="font-semibold text-emerald-400">${osState.osVersion}</span></div>
             <div class="flex justify-between"><span class="text-slate-400">註冊執行長</span><span class="font-mono font-bold">${osState.ceoName}</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Linux 核心</span><span class="font-mono">6.6.52-frx-gki-arm64</span></div>
             <button onclick="handleBuildTap()" class="w-full pt-2.5 border-t border-slate-200 dark:border-white/10 flex justify-between items-center text-left">
               <span class="text-slate-400">版本號碼 (連點 7 次)</span>
               <span class="font-mono text-[10.5px] text-sky-400">${osState.buildNumber}</span>
@@ -2439,22 +2594,14 @@
           </div>
           ${osState.developerMode ? `
             <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-3">
-              <div class="text-xs font-bold text-emerald-300">開發人員選項 (Developer Options)</div>
+              <div class="text-xs font-bold text-emerald-300">開發人員選項</div>
               <div class="flex items-center justify-between">
-                <span>顯示輕觸操作 (Pointer Taps)</span>
+                <span>顯示輕觸操作</span>
                 <button onclick="osState.devShowTouches=!osState.devShowTouches; saveNvramState(); renderSettingsApp(document.getElementById('app-window'), 'about')" class="px-3 py-1 rounded-full ${osState.devShowTouches ? "bg-emerald-500 text-slate-950 font-bold" : "bg-white/10"}">${osState.devShowTouches ? "開啟" : "關閉"}</button>
               </div>
               <div class="flex items-center justify-between">
-                <span>顯示即時更新率 (FPS Overlay)</span>
+                <span>顯示即時 FPS</span>
                 <button onclick="osState.devShowFps=!osState.devShowFps; applySystemPreferences(); saveNvramState(); renderSettingsApp(document.getElementById('app-window'), 'about')" class="px-3 py-1 rounded-full ${osState.devShowFps ? "bg-emerald-500 text-slate-950 font-bold" : "bg-white/10"}">${osState.devShowFps ? "開啟" : "關閉"}</button>
-              </div>
-              <div class="flex items-center justify-between">
-                <span>視窗動畫縮放</span>
-                <select onchange="osState.animScale=Number(this.value); applySystemPreferences(); saveNvramState()" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1 text-xs">
-                  <option value="0.5" ${osState.animScale === 0.5 ? "selected" : ""}>0.5x</option>
-                  <option value="1" ${osState.animScale === 1 ? "selected" : ""}>1x</option>
-                  <option value="2" ${osState.animScale === 2 ? "selected" : ""}>2x</option>
-                </select>
               </div>
             </div>
           ` : ""}
@@ -2476,17 +2623,13 @@
                 <span class="text-sky-400">›</span>
               </button>
               <button onclick="renderSettingsApp(document.getElementById('app-window'), 'apps')" class="w-full p-4 flex items-center justify-between text-left">
-                <div><div class="font-semibold">應用程式</div><div class="text-[11px] text-slate-400">已安裝 ${osState.installedApps.length} 個系統與自訂套件</div></div>
+                <div><div class="font-semibold">應用程式</div><div class="text-[11px] text-slate-400">已安裝 ${osState.installedApps.length} 個套件</div></div>
                 <span class="text-sky-400">›</span>
               </button>
-              <button onclick="renderSettingsApp(document.getElementById('app-window'), 'battery')" class="w-full p-4 flex items-center justify-between text-left">
-                <div><div class="font-semibold">電池</div><div class="text-[11px] text-slate-400">${osState.batteryLevel}% • 最佳化電池管理</div></div>
+              <button onclick="setHomeEditMode(true); closeActiveApp()" class="w-full p-4 flex items-center justify-between text-left">
+                <div><div class="font-semibold">主畫面排版與圖標形狀</div><div class="text-[11px] text-slate-400">拖曳圖標排序、切換超圓角/圓形/方角</div></div>
                 <span class="text-sky-400">›</span>
               </button>
-              <div class="p-4 flex items-center justify-between">
-                <div><div class="font-semibold">深色主題</div><div class="text-[11px] text-slate-400">切換系統淺色 / 深色介面</div></div>
-                <button onclick="toggleQuickTile('darkMode'); renderSettingsApp(document.getElementById('app-window'), 'root')" class="px-3 py-1 rounded-full ${osState.darkMode ? "bg-sky-500 text-white" : "bg-slate-200 text-slate-800"}">${osState.darkMode ? "開啟" : "關閉"}</button>
-              </div>
               <div class="p-4 flex items-center justify-between">
                 <div><div class="font-semibold">系統導覽模式</div><div class="text-[11px] text-slate-400">手勢導覽列 或 傳統三按鈕</div></div>
                 <button onclick="osState.navMode=osState.navMode==='gesture'?'3button':'gesture'; renderNavigationBar(); saveNvramState(); renderSettingsApp(document.getElementById('app-window'), 'root')" class="px-3 py-1 rounded-full bg-white/10 text-sky-400 font-medium">${osState.navMode === "gesture" ? "手勢導覽" : "三按鈕導覽"}</button>
@@ -2500,13 +2643,12 @@
                 <span class="text-sky-400">›</span>
               </button>
             </div>
-
             <div class="p-4 rounded-3xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-2.5">
-              <div class="flex justify-between font-bold"><span>NVRAM 離線持久化存檔</span><span class="font-mono text-sky-400">${nvramKB} KB</span></div>
-              <div class="text-[11px] text-slate-400">上次自動同步：${osState.lastSavedAt || "剛剛"}</div>
+              <div class="flex justify-between font-bold"><span>NVRAM 離線存檔</span><span class="font-mono text-sky-400">${nvramKB} KB</span></div>
+              <div class="text-[11px] text-slate-400">上次同步：${osState.lastSavedAt || "剛剛"}</div>
               <div class="flex gap-2 pt-1">
-                <button onclick="rebootSystemToBootloader()" class="flex-1 py-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 font-semibold">重啟至引導器</button>
-                <button onclick="recoveryFactoryReset(); rebootSystemToBootloader()" class="flex-1 py-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold">恢復原廠設定</button>
+                <button onclick="rebootSystemToBootloader()" class="flex-1 py-2.5 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 font-semibold">重啟至啟動器</button>
+                <button onclick="recoveryFactoryReset(); rebootSystemToBootloader()" class="flex-1 py-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold">清除存檔</button>
               </div>
             </div>
           </div>
@@ -2519,7 +2661,7 @@
       if (buildClickCounter >= 7 && !osState.developerMode) {
         osState.developerMode = true;
         saveNvramState();
-        showHeadsUpBanner("FRX 開發人員選項", "開發人員模式已解鎖！", "現在可調整動畫縮放與顯示輕觸操作");
+        showHeadsUpBanner("FRX 開發人員選項", "開發人員模式已解鎖！", "現在可顯示輕觸操作與即時 FPS");
         renderSettingsApp(document.getElementById("app-window"), "about");
       }
     }
@@ -2536,7 +2678,7 @@
       renderSettingsApp(document.getElementById("app-window"), "security");
     }
 
-    // --- APP 8: FRX ROOT TERMINAL ---
+    // --- APP 8: TERMINAL ---
     function renderTerminalApp(win) {
       win.innerHTML = `
         <div class="w-full h-full bg-[#05070b] text-emerald-400 font-mono text-[11px] flex flex-col p-3.5">
@@ -2546,11 +2688,11 @@
           </div>
           <div id="cli-output" class="flex-1 overflow-y-auto no-scrollbar py-2.5 space-y-1.5 leading-relaxed selectable">
             <div class="text-sky-400">FRX OS Root Shell v2.5 (Android 15 / Linux 6.6.52-frx-gki)</div>
-            <div class="text-slate-400">輸入 <span class="text-white font-bold">help</span> 檢視完整 Linux/ADB 指令集。</div>
+            <div class="text-slate-400">輸入 <span class="text-white font-bold">help</span> 檢視完整指令集。</div>
           </div>
           <form onsubmit="execCliCommand(event)" class="flex items-center gap-2 pt-2 border-t border-slate-800">
             <span class="text-sky-400 font-bold">#</span>
-            <input id="cli-input" type="text" autocomplete="off" placeholder="neofetch, ls, cat build.prop, touch, pm list packages..." class="flex-1 bg-transparent text-white focus:outline-none text-xs" />
+            <input id="cli-input" type="text" autocomplete="off" placeholder="neofetch, ls, touch <file>, save, reboot, clear..." class="flex-1 bg-transparent text-white focus:outline-none text-xs" />
             <button type="submit" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px]">RUN</button>
           </form>
         </div>
@@ -2562,400 +2704,118 @@
       const outBox = document.getElementById("cli-output");
       const raw = input.value.trim();
       if (!raw) return;
-
       outBox.insertAdjacentHTML("beforeend", `<div><span class="text-sky-400">#</span> <span class="text-white">${raw}</span></div>`);
       const parts = raw.split(" ");
       const cmd = parts[0].toLowerCase();
       let res = "";
-
-      if (cmd === "help") {
-        res = "指令列表:\n  neofetch            - 顯示系統硬體與軟體資訊\n  uname -a            - 顯示 Linux 內核版本\n  ls                  - 列出虛擬儲存空間檔案\n  cat <檔名>          - 讀取檔案內容\n  touch <檔名>        - 建立新文字檔\n  rm <檔名>           - 刪除檔案\n  pm list packages    - 列出所有已安裝套件\n  getprop             - 讀取系統屬性\n  ps                  - 檢視執行中程序\n  save                - 立即寫入 NVRAM 存檔\n  reboot              - 重新啟動至 OpenCore 引導器\n  clear               - 清除終端機畫面";
-      } else if (cmd === "neofetch") {
-        res = `   ███████╗██████╗ ██╗  ██╗   OS: FRX OS 2.5 (Android 15)\n   ██╔════╝██╔══██╗╚██╗██╔╝   Host: FRX One Pro (Offline PWA)\n   █████╗  ██████╔╝ ╚███╔╝    Kernel: 6.6.52-frx-gki-arm64\n   ██╔══╝  ██╔══██╗ ██╔██╗    CEO: ${osState.ceoName}\n   ██║     ██║  ██║██╔╝ ██╗   Portal: frx-2026.vercel.app\n   ╚═╝     ╚═╝  ╚═╝╚═╝  ╚═╝   Packages: ${osState.installedApps.length} (ART)`;
-      } else if (cmd === "uname") {
-        res = "Linux frx-one 6.6.52-frx-gki-arm64 #1 SMP PREEMPT Dec 9 2026 aarch64 Android";
-      } else if (cmd === "ls") {
-        res = osState.virtualFiles.map((f) => `${f.folder}/${f.name} (${f.size})`).join("\n") + `\nDCIM/Camera (${osState.photos.length} items)`;
-      } else if (cmd === "cat") {
-        const found = osState.virtualFiles.find((f) => f.name.includes(parts[1] || ""));
-        res = found ? found.content : `cat: ${parts[1] || ""}: No such file`;
-      } else if (cmd === "touch" && parts[1]) {
-        osState.virtualFiles.unshift({ path: `/storage/emulated/0/Documents/${parts[1]}`, name: parts[1], folder: "Documents", size: "0.2 KB", content: `Created via CLI by ${osState.ceoName}` });
+      if (cmd === "help") res = "指令: neofetch | uname | ls | touch <檔名> | pm list packages | save | reboot | clear";
+      else if (cmd === "neofetch") res = `OS: FRX OS 2.5 (Android 15)\nKernel: 6.6.52-frx-gki-arm64\nCEO: ${osState.ceoName}\nPackages: ${osState.installedApps.length}`;
+      else if (cmd === "uname") res = "Linux frx-one 6.6.52-frx-gki-arm64 #1 SMP PREEMPT aarch64 Android";
+      else if (cmd === "ls") res = osState.virtualFiles.map((f) => `${f.folder}/${f.name} (${f.size})`).join("\n");
+      else if (cmd === "touch" && parts[1]) {
+        osState.virtualFiles.unshift({ path: `/storage/emulated/0/Documents/${parts[1]}`, name: parts[1], folder: "Documents", size: "0.2 KB", content: `Created by ${osState.ceoName}` });
         saveNvramState();
-        res = `Created /storage/emulated/0/Documents/${parts[1]}`;
-      } else if (cmd === "rm" && parts[1]) {
-        osState.virtualFiles = osState.virtualFiles.filter((f) => !f.name.includes(parts[1]));
-        saveNvramState();
-        res = `Removed matching file: ${parts[1]}`;
-      } else if (raw === "pm list packages") {
-        res = osState.installedApps.map((id) => `package:com.frx.android.${id}`).join("\n");
-      } else if (cmd === "getprop") {
-        res = `[ro.frx.os]: [2.5]\n[ro.frx.ceo]: [${osState.ceoName}]\n[ro.build.version.release]: [15]\n[ro.frx.offline.capable]: [true]`;
-      } else if (cmd === "ps") {
-        res = "PID   USER     NAME\n1     root     /system/bin/init\n412   system   surfaceflinger\n680   system   system_server\n910   u0_a101  com.frx.systemui";
-      } else if (cmd === "save") {
-        saveNvramState(true);
-        res = "[OK] NVRAM state committed.";
-      } else if (cmd === "reboot") {
-        rebootSystemToBootloader();
-        return;
-      } else if (cmd === "clear") {
-        outBox.innerHTML = "";
-        input.value = "";
-        return;
-      } else {
-        res = `sh: ${cmd}: command not found (type 'help')`;
-      }
-
+        res = `Created ${parts[1]}`;
+      } else if (raw === "pm list packages") res = osState.installedApps.map((id) => `package:com.frx.android.${id}`).join("\n");
+      else if (cmd === "save") { saveNvramState(true); res = "[OK] NVRAM saved."; }
+      else if (cmd === "reboot") { rebootSystemToBootloader(); return; }
+      else if (cmd === "clear") { outBox.innerHTML = ""; input.value = ""; return; }
+      else res = `sh: ${cmd}: command not found`;
       outBox.insertAdjacentHTML("beforeend", `<pre class="text-slate-300 whitespace-pre-wrap font-mono">${res}</pre>`);
       outBox.scrollTop = outBox.scrollHeight;
       input.value = "";
     }
 
-    // --- APP 9: FILES MANAGER ---
+    // --- APPS 9-21 ---
     function renderFilesApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">檔案管理 (/storage/emulated/0)</h2>
-            <button onclick="osState.virtualFiles.unshift({path:'/storage/emulated/0/Documents/FRX_Note_'+Date.now()+'.txt', name:'FRX_Note_'+osState.virtualFiles.length+'.txt', folder:'Documents', size:'0.4 KB', content:'FRX OS Offline File'}); saveNvramState(); renderFilesApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-pink-500 text-white text-xs font-medium">+ 新增檔案</button>
-          </div>
-          <div class="flex-1 overflow-y-auto no-scrollbar space-y-2.5">
-            ${osState.virtualFiles.map((f, i) => `
-              <div class="p-3.5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold font-mono text-sky-400">${f.folder}/${f.name}</span>
-                  <button onclick="osState.virtualFiles.splice(${i},1); saveNvramState(); renderFilesApp(document.getElementById('app-window'))" class="text-[10px] text-rose-400">刪除</button>
-                </div>
-                <pre class="text-[10.5px] text-slate-400 whitespace-pre-wrap font-mono bg-black/20 p-2 rounded-xl">${f.content}</pre>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col p-4 space-y-3"><div class="flex items-center justify-between"><h2 class="text-lg font-bold">檔案管理</h2><button onclick="osState.virtualFiles.unshift({path:'/storage/emulated/0/Documents/FRX_'+Date.now()+'.txt', name:'FRX_'+osState.virtualFiles.length+'.txt', folder:'Documents', size:'0.4 KB', content:'FRX OS Offline File'}); saveNvramState(); renderFilesApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-pink-500 text-white text-xs">+ 新增檔案</button></div><div class="flex-1 overflow-y-auto no-scrollbar space-y-2.5">${osState.virtualFiles.map((f, i) => `<div class="p-3.5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-1"><div class="flex justify-between"><span class="text-xs font-bold font-mono text-sky-400">${f.folder}/${f.name}</span><button onclick="osState.virtualFiles.splice(${i},1); saveNvramState(); renderFilesApp(document.getElementById('app-window'))" class="text-[10px] text-rose-400">刪除</button></div><pre class="text-[10.5px] text-slate-400 whitespace-pre-wrap font-mono">${f.content}</pre></div>`).join("")}</div></div>`;
     }
-
-    // --- APP 10: CONTACTS ---
     function renderContactsApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">聯絡人 (${osState.contacts.length})</h2>
-            <button onclick="osState.contacts.push({id:'c-'+Date.now(), name:'FRX 專案夥伴', phone:'+886 988-202-699', role:'FRX Corp', fav:false}); saveNvramState(); renderContactsApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-sky-500 text-white text-xs">+ 新增聯絡人</button>
-          </div>
-          <div class="flex-1 overflow-y-auto no-scrollbar space-y-2.5">
-            ${osState.contacts.map((c, i) => `
-              <div class="p-3.5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between">
-                <div>
-                  <div class="text-xs font-bold">${c.name}</div>
-                  <div class="text-[10.5px] text-slate-400">${c.phone} • ${c.role}</div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="startActiveCall('${c.phone}', '${c.name}')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10.5px]">通話</button>
-                  <button onclick="osState.contacts.splice(${i},1); saveNvramState(); renderContactsApp(document.getElementById('app-window'))" class="text-xs text-rose-400 px-1">✕</button>
-                </div>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col p-4 space-y-3"><div class="flex items-center justify-between"><h2 class="text-lg font-bold">聯絡人 (${osState.contacts.length})</h2><button onclick="osState.contacts.push({id:'c-'+Date.now(), name:'FRX 專案夥伴', phone:'+886 988-202-699', role:'FRX Corp'}); saveNvramState(); renderContactsApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-sky-500 text-white text-xs">+ 新增</button></div><div class="flex-1 overflow-y-auto no-scrollbar space-y-2.5">${osState.contacts.map((c, i) => `<div class="p-3.5 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between"><div><div class="text-xs font-bold">${c.name}</div><div class="text-[10.5px] text-slate-400">${c.phone} • ${c.role}</div></div><div class="flex gap-1.5"><button onclick="startActiveCall('${c.phone}', '${c.name}')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-[10.5px]">通話</button><button onclick="osState.contacts.splice(${i},1); saveNvramState(); renderContactsApp(document.getElementById('app-window'))" class="text-xs text-rose-400 px-1">✕</button></div></div>`).join("")}</div></div>`;
     }
-
-    // --- APP 11: NOTES ---
     function renderNotesApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col">
-          <div class="px-4 py-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
-            <h2 class="text-base font-bold">FRX 記事本</h2>
-            <button onclick="osState.notes.unshift({id:'n-'+Date.now(), title:'新備忘錄', content:'', updatedAt:new Date().toLocaleString('zh-TW')}); saveNvramState(); renderNotesApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-bold">+ 新增</button>
-          </div>
-          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
-            ${osState.notes.map((n, i) => `
-              <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-2">
-                <div class="flex justify-between">
-                  <input value="${n.title}" onchange="osState.notes[${i}].title=this.value; saveNvramState()" class="font-bold text-sm bg-transparent focus:outline-none w-full" />
-                  <button onclick="osState.notes.splice(${i},1); saveNvramState(); renderNotesApp(document.getElementById('app-window'))" class="text-xs text-rose-400">刪除</button>
-                </div>
-                <textarea rows="3" onchange="osState.notes[${i}].content=this.value; saveNvramState()" class="w-full text-xs text-slate-400 bg-transparent focus:outline-none resize-none">${n.content}</textarea>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col"><div class="px-4 py-3 border-b border-slate-200 dark:border-white/10 flex items-center justify-between"><h2 class="text-base font-bold">FRX 記事本</h2><button onclick="osState.notes.unshift({id:'n-'+Date.now(), title:'新備忘錄', content:'', updatedAt:new Date().toLocaleString('zh-TW')}); saveNvramState(); renderNotesApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-bold">+ 新增</button></div><div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">${osState.notes.map((n, i) => `<div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-2"><div class="flex justify-between"><input value="${n.title}" onchange="osState.notes[${i}].title=this.value; saveNvramState()" class="font-bold text-sm bg-transparent focus:outline-none w-full" /><button onclick="osState.notes.splice(${i},1); saveNvramState(); renderNotesApp(document.getElementById('app-window'))" class="text-xs text-rose-400">刪除</button></div><textarea rows="3" onchange="osState.notes[${i}].content=this.value; saveNvramState()" class="w-full text-xs text-slate-400 bg-transparent focus:outline-none resize-none">${n.content}</textarea></div>`).join("")}</div></div>`;
     }
-
-    // --- APP 12: CALCULATOR ---
     let calcStr = "";
     function renderCalculatorApp(win) {
       const btns = ["C", "(", ")", "÷", "7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "⌫", "="];
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col justify-between p-4">
-          <div class="flex-1 flex flex-col items-end justify-end p-4 rounded-3xl bg-slate-100 dark:bg-white/5 mb-4">
-            <div id="calc-out" class="text-4xl font-light break-all text-right">${calcStr || "0"}</div>
-          </div>
-          <div class="grid grid-cols-4 gap-2.5">
-            ${btns.map((b) => `
-              <button onclick="tapCalcBtn('${b}')" class="h-14 rounded-2xl text-lg font-medium active:scale-90 transition ${b === "=" ? "bg-sky-500 text-white font-bold" : b === "C" ? "bg-rose-500/20 text-rose-400" : ["÷","×","-","+"].includes(b) ? "bg-sky-500/15 text-sky-400" : "bg-slate-200/80 dark:bg-white/10"}">${b}</button>
-            `).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col justify-between p-4"><div class="flex-1 flex flex-col items-end justify-end p-4 rounded-3xl bg-slate-100 dark:bg-white/5 mb-4"><div id="calc-out" class="text-4xl font-light break-all text-right">${calcStr || "0"}</div></div><div class="grid grid-cols-4 gap-2.5">${btns.map((b) => `<button onclick="tapCalcBtn('${b}')" class="h-14 rounded-2xl text-lg font-medium active:scale-90 transition ${b === "=" ? "bg-sky-500 text-white font-bold" : b === "C" ? "bg-rose-500/20 text-rose-400" : ["÷","×","-","+"].includes(b) ? "bg-sky-500/15 text-sky-400" : "bg-slate-200/80 dark:bg-white/10"}">${b}</button>`).join("")}</div></div>`;
     }
     function tapCalcBtn(b) {
       AudioEngine.playTone(620, 0.03, "sine", 0.04);
       if (b === "C") calcStr = "";
       else if (b === "⌫") calcStr = calcStr.slice(0, -1);
-      else if (b === "=") {
-        try { calcStr = String(Function(`"use strict";return (${calcStr.replace(/×/g, "*").replace(/÷/g, "/")})`)()); }
-        catch { calcStr = "Error"; }
-      } else {
-        if (calcStr === "Error") calcStr = "";
-        calcStr += b;
-      }
+      else if (b === "=") { try { calcStr = String(Function(`"use strict";return (${calcStr.replace(/×/g, "*").replace(/÷/g, "/")})`)()); } catch { calcStr = "Error"; } }
+      else { if (calcStr === "Error") calcStr = ""; calcStr += b; }
       document.getElementById("calc-out").textContent = calcStr || "0";
     }
-
-    // --- APP 13: CLOCK ---
     let swInterval = null, swMs = 0;
     function renderClockApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col p-4 space-y-4 overflow-y-auto no-scrollbar">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">時鐘與碼錶</h2>
-            <button onclick="osState.alarms.push({id:'a-'+Date.now(), time:'09:30', label:'FRX 專案進度', enabled:true}); saveNvramState(); applySystemPreferences(); renderClockApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-violet-500 text-white text-xs">+ 新增鬧鐘</button>
-          </div>
-          <div class="p-4 rounded-3xl bg-violet-500/15 border border-violet-500/25 flex items-center justify-between">
-            <div><div class="text-[10px] text-slate-400">碼錶 (Stopwatch)</div><div id="sw-readout" class="text-2xl font-mono font-bold">${(swMs / 1000).toFixed(2)}s</div></div>
-            <div class="flex gap-2">
-              <button onclick="toggleStopwatch()" class="px-3 py-1.5 rounded-xl bg-violet-500 text-white text-xs font-semibold">開始/暫停</button>
-              <button onclick="clearInterval(swInterval); swInterval=null; swMs=0; document.getElementById('sw-readout').textContent='0.00s'" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs">歸零</button>
-            </div>
-          </div>
-          <div class="space-y-2.5">
-            ${osState.alarms.map((a, i) => `
-              <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between">
-                <div><div class="text-2xl font-mono font-light">${a.time}</div><div class="text-xs text-slate-400">${a.label}</div></div>
-                <button onclick="osState.alarms[${i}].enabled=!osState.alarms[${i}].enabled; saveNvramState(); applySystemPreferences(); renderClockApp(document.getElementById('app-window'))" class="px-3.5 py-1.5 rounded-full text-xs font-semibold ${a.enabled ? "bg-violet-500 text-white" : "bg-white/10 text-slate-400"}">${a.enabled ? "開啟" : "關閉"}</button>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col p-4 space-y-4 overflow-y-auto no-scrollbar"><div class="flex items-center justify-between"><h2 class="text-lg font-bold">時鐘與碼錶</h2><button onclick="osState.alarms.push({id:'a-'+Date.now(), time:'09:30', label:'FRX 專案進度', enabled:true}); saveNvramState(); applySystemPreferences(); renderClockApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-violet-500 text-white text-xs">+ 新增鬧鐘</button></div><div class="p-4 rounded-3xl bg-violet-500/15 border border-violet-500/25 flex items-center justify-between"><div><div class="text-[10px] text-slate-400">碼錶</div><div id="sw-readout" class="text-2xl font-mono font-bold">${(swMs / 1000).toFixed(2)}s</div></div><div class="flex gap-2"><button onclick="toggleStopwatch()" class="px-3 py-1.5 rounded-xl bg-violet-500 text-white text-xs font-semibold">開始/暫停</button><button onclick="clearInterval(swInterval); swInterval=null; swMs=0; document.getElementById('sw-readout').textContent='0.00s'" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs">歸零</button></div></div><div class="space-y-2.5">${osState.alarms.map((a, i) => `<div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between"><div><div class="text-2xl font-mono font-light">${a.time}</div><div class="text-xs text-slate-400">${a.label}</div></div><button onclick="osState.alarms[${i}].enabled=!osState.alarms[${i}].enabled; saveNvramState(); applySystemPreferences(); renderClockApp(document.getElementById('app-window'))" class="px-3.5 py-1.5 rounded-full text-xs font-semibold ${a.enabled ? "bg-violet-500 text-white" : "bg-white/10 text-slate-400"}">${a.enabled ? "開啟" : "關閉"}</button></div>`).join("")}</div></div>`;
     }
     function toggleStopwatch() {
       if (swInterval) { clearInterval(swInterval); swInterval = null; }
-      else {
-        swInterval = setInterval(() => {
-          swMs += 50;
-          const el = document.getElementById("sw-readout");
-          if (el) el.textContent = `${(swMs / 1000).toFixed(2)}s`;
-          else { clearInterval(swInterval); swInterval = null; }
-        }, 50);
-      }
+      else swInterval = setInterval(() => { swMs += 50; const el = document.getElementById("sw-readout"); if (el) el.textContent = `${(swMs / 1000).toFixed(2)}s`; else clearInterval(swInterval); }, 50);
     }
-
-    // --- APP 14: CALENDAR ---
     function renderCalendarApp(win) {
       const days = Array.from({ length: 31 }, (_, i) => i + 1);
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col p-4 space-y-4 overflow-y-auto no-scrollbar">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold">2026 年 12 月</h2>
-            <button onclick="osState.events.push({id:'ev-'+Date.now(), day:9, title:'執行長會議行程', time:'21:00'}); saveNvramState(); renderCalendarApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-blue-500 text-white text-xs">+ 新增行程</button>
-          </div>
-          <div class="grid grid-cols-7 gap-1.5 text-center text-xs">
-            ${["日","一","二","三","四","五","六"].map((w) => `<div class="text-slate-400 font-bold py-1">${w}</div>`).join("")}
-            <div></div><div></div>
-            ${days.map((d) => `<div class="py-2 rounded-xl ${d === 9 ? "bg-sky-500 text-white font-bold" : "bg-white/5"}">${d}</div>`).join("")}
-          </div>
-          <div class="space-y-2 pt-2">
-            <div class="text-xs font-bold text-slate-400">本月行程</div>
-            ${osState.events.map((ev) => `<div class="p-3 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex justify-between text-xs"><span class="font-semibold">12/${ev.day} • ${ev.title}</span><span class="font-mono text-sky-400">${ev.time}</span></div>`).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col p-4 space-y-4 overflow-y-auto no-scrollbar"><div class="flex items-center justify-between"><h2 class="text-lg font-bold">2026 年 12 月</h2><button onclick="osState.events.push({id:'ev-'+Date.now(), day:9, title:'執行長會議行程', time:'21:30'}); saveNvramState(); renderCalendarApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-blue-500 text-white text-xs">+ 新增行程</button></div><div class="grid grid-cols-7 gap-1.5 text-center text-xs">${["日","一","二","三","四","五","六"].map((w) => `<div class="text-slate-400 font-bold py-1">${w}</div>`).join("")}<div></div><div></div>${days.map((d) => `<div class="py-2 rounded-xl ${d === 9 ? "bg-sky-500 text-white font-bold" : "bg-white/5"}">${d}</div>`).join("")}</div><div class="space-y-2 pt-2">${osState.events.map((ev) => `<div class="p-3 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex justify-between text-xs"><span class="font-semibold">12/${ev.day} • ${ev.title}</span><span class="font-mono text-sky-400">${ev.time}</span></div>`).join("")}</div></div>`;
     }
-
-    // --- APP 15: MUSIC PLAYER ---
     let musicPlaying = false, musicTimer = null;
     function renderMusicApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col items-center justify-between p-6 text-center">
-          <div class="text-xs font-mono text-rose-400">FRX LOSSLESS OFFLINE AUDIO</div>
-          <div class="w-48 h-48 rounded-full bg-gradient-to-br from-rose-500 via-indigo-600 to-sky-500 shadow-2xl flex items-center justify-center ${musicPlaying ? "vinyl-spin" : ""}">
-            <div class="w-16 h-16 rounded-full bg-slate-950 border-4 border-white/20 flex items-center justify-center">
-              <div class="w-3 h-3 rounded-full bg-rose-400"></div>
-            </div>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold">Quantum Horizon (FRX Theme)</h3>
-            <p class="text-xs text-slate-400 mt-1">FRX Sound Lab • 24-bit / 96kHz</p>
-          </div>
-          <button onclick="toggleMusicSynth()" class="px-8 py-3.5 rounded-full bg-rose-500 text-white font-bold text-sm shadow-lg active:scale-95">
-            ${musicPlaying ? "暫停播放" : "播放合成器音軌"}
-          </button>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-between p-6 text-center"><div class="text-xs font-mono text-rose-400">FRX LOSSLESS OFFLINE AUDIO</div><div class="w-48 h-48 rounded-full bg-gradient-to-br from-rose-500 via-indigo-600 to-sky-500 shadow-2xl flex items-center justify-center ${musicPlaying ? "vinyl-spin" : ""}"><div class="w-16 h-16 rounded-full bg-slate-950 border-4 border-white/20"></div></div><div><h3 class="text-lg font-bold">Quantum Horizon (FRX Theme)</h3><p class="text-xs text-slate-400 mt-1">FRX Sound Lab • 離線合成器</p></div><button onclick="toggleMusicSynth()" class="px-8 py-3.5 rounded-full bg-rose-500 text-white font-bold text-sm shadow-lg active:scale-95">${musicPlaying ? "暫停播放" : "播放音軌"}</button></div>`;
     }
     function toggleMusicSynth() {
       musicPlaying = !musicPlaying;
       document.getElementById("ls-media-card")?.classList.toggle("hidden", !musicPlaying);
       if (musicPlaying) {
-        const notes = [261.63, 329.63, 392.0, 493.88, 523.25, 392.0];
+        const notes = [261.63, 329.63, 392.0, 493.88, 523.25];
         let step = 0;
-        musicTimer = setInterval(() => {
-          if (!musicPlaying) return;
-          AudioEngine.playTone(notes[step % notes.length], 0.35, "triangle", 0.09);
-          step++;
-        }, 420);
-      } else {
-        clearInterval(musicTimer);
-      }
+        musicTimer = setInterval(() => { if (musicPlaying) { AudioEngine.playTone(notes[step % notes.length], 0.35, "triangle", 0.09); step++; } }, 420);
+      } else clearInterval(musicTimer);
       if (activeAppId === "music") renderMusicApp(document.getElementById("app-window"));
     }
-
-    // --- APP 16: VOICE RECORDER ---
     let isRecording = false, recSeconds = 0, recTimer = null;
     function renderRecorderApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col justify-between p-5">
-          <div><h2 class="text-lg font-bold">FRX 錄音機</h2><p class="text-xs text-slate-400">高傳真語音備忘錄 (離線可用)</p></div>
-          <div class="flex flex-col items-center gap-4 my-auto">
-            <div class="text-4xl font-mono font-light ${isRecording ? "text-rose-400" : ""}">00:${String(recSeconds).padStart(2, "0")}</div>
-            <button onclick="toggleVoiceRec()" class="w-16 h-16 rounded-full ${isRecording ? "bg-slate-700" : "bg-rose-500"} text-white flex items-center justify-center shadow-xl active:scale-90 transition">
-              ${isRecording ? `<div class="w-5 h-5 bg-white rounded-sm"></div>` : `<div class="w-6 h-6 bg-white rounded-full"></div>`}
-            </button>
-          </div>
-          <div class="space-y-2 max-h-40 overflow-y-auto no-scrollbar">
-            ${osState.recordings.map((r) => `<div class="p-3 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex justify-between text-xs"><span>${r.name}</span><span class="font-mono text-rose-400">${r.dur}</span></div>`).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col justify-between p-5"><div><h2 class="text-lg font-bold">FRX 錄音機</h2><p class="text-xs text-slate-400">離線語音備忘錄</p></div><div class="flex flex-col items-center gap-4 my-auto"><div class="text-4xl font-mono font-light ${isRecording ? "text-rose-400" : ""}">00:${String(recSeconds).padStart(2, "0")}</div><button onclick="toggleVoiceRec()" class="w-16 h-16 rounded-full ${isRecording ? "bg-slate-700" : "bg-rose-500"} text-white flex items-center justify-center shadow-xl active:scale-90 transition">${isRecording ? `<div class="w-5 h-5 bg-white rounded-sm"></div>` : `<div class="w-6 h-6 bg-white rounded-full"></div>`}</button></div><div class="space-y-2 max-h-40 overflow-y-auto no-scrollbar">${osState.recordings.map((r) => `<div class="p-3 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex justify-between text-xs"><span>${r.name}</span><span class="font-mono text-rose-400">${r.dur}</span></div>`).join("")}</div></div>`;
     }
     function toggleVoiceRec() {
       isRecording = !isRecording;
-      if (isRecording) {
-        recSeconds = 0;
-        recTimer = setInterval(() => {
-          recSeconds++;
-          if (activeAppId === "recorder") renderRecorderApp(document.getElementById("app-window"));
-        }, 1000);
-      } else {
-        clearInterval(recTimer);
-        osState.recordings.unshift({ name: `語音備忘_${osState.recordings.length + 1}.m4a`, dur: `00:${String(recSeconds).padStart(2, "0")}` });
-        saveNvramState();
-      }
+      if (isRecording) { recSeconds = 0; recTimer = setInterval(() => { recSeconds++; if (activeAppId === "recorder") renderRecorderApp(document.getElementById("app-window")); }, 1000); }
+      else { clearInterval(recTimer); osState.recordings.unshift({ name: `語音備忘_${osState.recordings.length + 1}.m4a`, dur: `00:${String(recSeconds).padStart(2, "0")}` }); saveNvramState(); }
       renderRecorderApp(document.getElementById("app-window"));
     }
-
-    // --- APP 17: WEATHER ---
     function renderWeatherApp(win) {
-      const forecast = [
-        { day: "週四", temp: "23° / 16°", desc: "晴時多雲" },
-        { day: "週五", temp: "21° / 15°", desc: "多雲短暫陣雨" },
-        { day: "週六", temp: "24° / 17°", desc: "晴朗穩定" },
-        { day: "週日", temp: "25° / 18°", desc: "微風晴天" }
-      ];
-      win.innerHTML = `
-        <div class="w-full h-full bg-gradient-to-b from-sky-600 to-slate-950 text-white p-5 flex flex-col justify-between">
-          <div class="text-center mt-4">
-            <div class="text-sm font-medium">新竹縣竹北市</div>
-            <div class="text-6xl font-light mt-2">22°</div>
-            <div class="text-xs text-sky-200 mt-1">晴時多雲 • 體感 23° • AQI 28 優良</div>
-          </div>
-          <div class="rounded-3xl bg-white/10 backdrop-blur-md p-4 space-y-3">
-            <div class="text-xs font-bold text-sky-200">未來 4 日預報</div>
-            ${forecast.map((f) => `<div class="flex items-center justify-between text-xs border-b border-white/10 pb-2 last:border-0 last:pb-0"><span class="font-semibold">${f.day}</span><span class="text-sky-200">${f.desc}</span><span class="font-mono">${f.temp}</span></div>`).join("")}
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full bg-gradient-to-b from-sky-600 to-slate-950 text-white p-5 flex flex-col justify-between"><div class="text-center mt-4"><div class="text-sm font-medium">新竹縣竹北市</div><div class="text-6xl font-light mt-2">22°</div><div class="text-xs text-sky-200 mt-1">晴時多雲 • 體感 23°</div></div><div class="rounded-3xl bg-white/10 backdrop-blur-md p-4 space-y-2.5 text-xs"><div class="flex justify-between"><span>週四</span><span>晴時多雲</span><span class="font-mono">23° / 16°</span></div><div class="flex justify-between"><span>週五</span><span>多雲</span><span class="font-mono">21° / 15°</span></div><div class="flex justify-between"><span>週六</span><span>晴朗</span><span class="font-mono">24° / 17°</span></div></div></div>`;
     }
-
-    // --- APP 18: FRX APP STORE (INSTALL / UNINSTALL APPS) ---
     function renderStoreApp(win) {
-      const storeCatalog = ALL_APPS.filter((a) => !a.dock && a.id !== "store");
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col p-4 space-y-3">
-          <div><h2 class="text-lg font-bold">FRX 應用程式商店</h2><p class="text-xs text-slate-400">安裝或移除桌面與應用程式抽屜套件</p></div>
-          <div class="flex-1 overflow-y-auto no-scrollbar space-y-2.5">
-            ${storeCatalog.map((a) => {
-              const inst = osState.installedApps.includes(a.id);
-              return `
-                <div class="p-3 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 squircle flex items-center justify-center" style="background:${a.bg}">${a.svg}</div>
-                    <div><div class="text-xs font-bold">${a.name}</div><div class="text-[10px] text-slate-400">com.frx.app.${a.id}</div></div>
-                  </div>
-                  <button onclick="toggleInstallApp('${a.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold ${inst ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500 text-white"}">
-                    ${inst ? "解除安裝" : "安裝"}
-                  </button>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
+      const catalog = ALL_APPS.filter((a) => !a.dock && a.id !== "store");
+      win.innerHTML = `<div class="w-full h-full flex flex-col p-4 space-y-3"><h2 class="text-lg font-bold">FRX 應用程式商店</h2><div class="flex-1 overflow-y-auto no-scrollbar space-y-2.5">${catalog.map((a) => { const inst = osState.installedApps.includes(a.id); return `<div class="p-3 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-11 h-11 app-icon-shape flex items-center justify-center" style="background:${a.bg}">${a.svg}</div><div><div class="text-xs font-bold">${a.name}</div><div class="text-[10px] text-slate-400">com.frx.app.${a.id}</div></div></div><button onclick="toggleInstallApp('${a.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold ${inst ? "bg-rose-500/20 text-rose-400" : "bg-emerald-500 text-white"}">${inst ? "解除安裝" : "安裝"}</button></div>`; }).join("")}</div></div>`;
     }
     function toggleInstallApp(appId) {
-      if (osState.installedApps.includes(appId)) {
-        osState.installedApps = osState.installedApps.filter((id) => id !== appId);
-      } else {
-        osState.installedApps.push(appId);
-        showHeadsUpBanner("FRX 應用程式商店", "應用程式安裝完成", "已新增至主畫面與應用程式抽屜");
-      }
+      if (osState.installedApps.includes(appId)) osState.installedApps = osState.installedApps.filter((id) => id !== appId);
+      else { osState.installedApps.push(appId); showHeadsUpBanner("FRX 應用程式商店", "安裝完成", "已新增至桌面與抽屜"); }
       renderHomeAndDrawer();
       saveNvramState();
       renderStoreApp(document.getElementById("app-window"));
     }
-
-    // --- EXTRA STORE TOOLS (COMPASS, SKETCHPAD, CONVERTER) ---
     function renderCompassApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col items-center justify-between p-6 text-center">
-          <div class="text-xs font-mono text-orange-400">FRX MAGNETOMETER & GYRO HAL</div>
-          <div class="w-52 h-52 rounded-full border-4 border-orange-500/40 flex items-center justify-center relative">
-            <span class="absolute top-2 text-xs font-bold text-rose-500">N</span>
-            <span class="absolute bottom-2 text-xs text-slate-400">S</span>
-            <span class="absolute left-3 text-xs text-slate-400">W</span>
-            <span class="absolute right-3 text-xs text-slate-400">E</span>
-            <div class="w-2 h-28 bg-gradient-to-b from-rose-500 to-slate-300 rounded-full transform rotate-12"></div>
-          </div>
-          <div><div class="text-2xl font-mono font-bold">12° NNE</div><div class="text-xs text-slate-400 mt-1">新竹竹北 • 海拔 28m</div></div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-between p-6 text-center"><div class="text-xs font-mono text-orange-400">FRX MAGNETOMETER HAL</div><div class="w-48 h-48 rounded-full border-4 border-orange-500/40 flex items-center justify-center relative"><span class="absolute top-2 text-xs font-bold text-rose-500">N</span><div class="w-2 h-24 bg-gradient-to-b from-rose-500 to-slate-300 rounded-full transform rotate-12"></div></div><div><div class="text-2xl font-mono font-bold">12° NNE</div><div class="text-xs text-slate-400 mt-1">新竹竹北</div></div></div>`;
     }
-
     function renderSketchpadApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full flex flex-col p-4 space-y-3">
-          <div class="flex items-center justify-between"><h2 class="text-base font-bold">FRX 繪圖板</h2><button onclick="renderSketchpadApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-purple-500 text-white text-xs">清除畫布</button></div>
-          <canvas id="sketch-canvas" class="flex-1 w-full rounded-2xl bg-white border border-slate-300 touch-none"></canvas>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full flex flex-col p-4 space-y-3"><div class="flex items-center justify-between"><h2 class="text-base font-bold">FRX 繪圖板</h2><button onclick="renderSketchpadApp(document.getElementById('app-window'))" class="px-3 py-1 rounded-full bg-purple-500 text-white text-xs">清除</button></div><canvas id="sketch-canvas" class="flex-1 w-full rounded-2xl bg-white border border-slate-300 touch-none"></canvas></div>`;
       const canvas = document.getElementById("sketch-canvas");
       canvas.width = canvas.offsetWidth || 360;
       canvas.height = canvas.offsetHeight || 520;
       const ctx = canvas.getContext("2d");
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.strokeStyle = "#0284c7";
       let drawing = false;
       canvas.onpointerdown = (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
-      canvas.onpointermove = (e) => { if (!drawing) return; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); };
+      canvas.onpointermove = (e) => { if (drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
       canvas.onpointerup = () => (drawing = false);
     }
-
     function renderConverterApp(win) {
-      win.innerHTML = `
-        <div class="w-full h-full p-5 space-y-4">
-          <h2 class="text-lg font-bold">工程單位換算器</h2>
-          <div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3 text-xs">
-            <label class="block text-slate-400">攝氏溫度 (°C) 轉 華氏 (°F)</label>
-            <input type="number" value="22" oninput="document.getElementById('conv-f').textContent = ((Number(this.value)*9/5)+32).toFixed(1) + ' °F'" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-white/10" />
-            <div class="text-lg font-mono font-bold text-cyan-400" id="conv-f">71.6 °F</div>
-          </div>
-        </div>
-      `;
+      win.innerHTML = `<div class="w-full h-full p-5 space-y-4"><h2 class="text-lg font-bold">工程單位換算器</h2><div class="p-4 rounded-2xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 space-y-3 text-xs"><label class="block text-slate-400">攝氏溫度 (°C) 轉 華氏 (°F)</label><input type="number" value="22" oninput="document.getElementById('conv-f').textContent = ((Number(this.value)*9/5)+32).toFixed(1) + ' °F'" class="w-full h-10 px-3 rounded-xl bg-slate-100 dark:bg-white/10" /><div class="text-lg font-mono font-bold text-cyan-400" id="conv-f">71.6 °F</div></div></div>`;
     }
 
     // =========================================================================
