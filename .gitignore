@@ -1,9 +1,0 @@
-# temp / local artifacts
-_smoke.html
-_test*.html
-_dump*.html
-_driver*.html
-_runtest.js
-node_modules/
-.DS_Store
-Thumbs.db
