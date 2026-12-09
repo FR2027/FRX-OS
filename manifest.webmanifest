@@ -1,0 +1,27 @@
+{
+  "name": "FRX OS",
+  "short_name": "FRX OS",
+  "description": "FRX OS · Android-based operating system · CEO RYFN888",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='118' fill='%23050a12'/%3E%3Cpolygon points='256,54 432,155 432,357 256,458 80,357 80,155' fill='none' stroke='%234fc3f7' stroke-width='16'/%3E%3Cpath d='M164 172h184v38H204v38h122v36H204v68h-40V172z' fill='%234fc3f7'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

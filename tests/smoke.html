@@ -1,0 +1,81 @@
+<script>
+/* FRX OS smoke test driver - injected before </body> by tests/run-smoke.js */
+window.__fail = [];
+window.addEventListener('error', function (e) { window.__fail.push('ERR ' + e.message + ' @' + (e.filename || '') + ':' + e.lineno); });
+window.addEventListener('unhandledrejection', function (e) { window.__fail.push('REJ ' + ((e.reason && e.reason.message) || e.reason)); });
+var __origErr = console.error;
+console.error = function () { window.__fail.push('CONSOLE ' + Array.prototype.map.call(arguments, String).join(' ').slice(0, 220)); __origErr.apply(console, arguments); };
+function report(name, ok, extra) {
+  var d = document.createElement('div');
+  d.className = '__test';
+  d.textContent = (ok ? 'PASS' : 'FAIL') + ' ' + name + (extra ? ' :: ' + extra : '');
+  document.body.appendChild(d);
+}
+setTimeout(function () {
+  try { FRX.boot.pace = 'fast'; FRX.boot.paceTouched = true; FRX.boot.start('fresh'); } catch (e) { report('boot-start', false, e.message); }
+}, 200);
+setTimeout(function () {
+  report('setup-visible', !document.getElementById('stage-setup').classList.contains('hidden'));
+  var b = document.getElementById('setup-done');
+  if (b) b.click();
+}, 9000);
+setTimeout(function () {
+  var ls = document.getElementById('lock-screen');
+  report('lock-visible', !!ls && !ls.classList.contains('hidden'));
+  report('lock-hides-home', getComputedStyle(document.getElementById('home')).visibility === 'hidden');
+  try { FRX.beginUnlock(); ['1', '2', '3', '4'].forEach(function (k) { FRX.pinPress(k); }); } catch (e) { report('unlock-flow', false, e.message); }
+}, 11000);
+setTimeout(function () {
+  report('unlocked', FRX.locked === false);
+  report('unlock-shows-home', getComputedStyle(document.getElementById('home')).visibility === 'visible');
+  FRX.state.security.pin = '4321';
+  FRX.lockDevice(); FRX.beginUnlock();
+  ['1', '2', '3', '4'].forEach(function (k) { FRX.pinPress(k); });
+}, 12500);
+setTimeout(function () {
+  report('wrong-pin-stays-locked', FRX.locked === true);
+  ['4', '3', '2', '1'].forEach(function (k) { FRX.pinPress(k); });
+}, 13400);
+setTimeout(function () {
+  report('correct-pin-unlocks', FRX.locked === false);
+  FRX.state.security.method = 'pattern';
+  FRX.state.security.pattern = [1, 2, 3, 6];
+  FRX.lockDevice(); FRX.beginUnlock();
+  [1, 2, 3, 6].forEach(function (n) { var el = document.querySelector('.pattern-node[data-node="' + n + '"]'); if (el) el.click(); });
+}, 14200);
+setTimeout(function () {
+  report('pattern-unlocks', FRX.locked === false);
+  FRX.state.security.method = 'password';
+  FRX.state.security.password = 'frx123';
+  FRX.lockDevice(); FRX.beginUnlock();
+  var inp = document.getElementById('password-input');
+  if (inp) inp.value = 'frx123';
+  var sub = document.getElementById('password-submit');
+  if (sub) sub.click();
+}, 15200);
+setTimeout(function () {
+  report('password-unlocks', FRX.locked === false);
+  FRX.state.permissions = { camera: true, microphone: true, notifications: true };
+  var ids = Object.keys(FRX.apps);
+  var i = 0;
+  (function next() {
+    if (i >= ids.length) { report('apps-tested', true, ids.length + ' apps'); setTimeout(finalReport, 400); return; }
+    var id = ids[i++];
+    try {
+      FRX.openApp(id);
+      var win = document.getElementById('app-window');
+      if (win.textContent.indexOf('應用程式發生錯誤') >= 0) report('app-' + id, false);
+      FRX.closeApp();
+    } catch (e) { report('app-' + id, false, e.message); }
+    setTimeout(next, 140);
+  })();
+}, 16200);
+function finalReport() {
+  var tests = Array.prototype.slice.call(document.querySelectorAll('.__test'));
+  var failed = tests.filter(function (x) { return x.textContent.indexOf('FAIL') === 0; });
+  var d = document.createElement('div');
+  d.id = '__final';
+  d.textContent = 'FINAL:: tests=' + tests.length + ' failed=' + failed.length + ' errors=' + JSON.stringify(window.__fail);
+  document.body.appendChild(d);
+}
+</script>

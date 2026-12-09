@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FRX OS</title>
+
+  <!-- Full-screen PWA / Safari standalone support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FRX OS" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="FRX OS - Android-based operating system. CEO RYFN888. https://frx-2026.vercel.app/" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='118' fill='%23050a12'/%3E%3Cpolygon points='256,54 432,155 432,357 256,458 80,357 80,155' fill='none' stroke='%234fc3f7' stroke-width='16'/%3E%3Cpath d='M164 172h184v38H204v38h122v36H204v68h-40V172z' fill='%234fc3f7'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='118' fill='%23050a12'/%3E%3Cpath d='M164 172h184v38H204v38h122v36H204v68h-40V172z' fill='%234fc3f7'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="assets/os.css" />
+  <link rel="stylesheet" href="assets/apps.css" />
+</head>
+<body>
+  <div id="device">
+    <div id="screen">
+
+      <!-- Hardware dimmers / indicators -->
+      <div id="dimmer" class="hw-overlay"></div>
+      <div id="torch-overlay" class="hw-overlay hidden"></div>
+      <div id="fps-badge" class="hidden">120 FPS · SF</div>
+
+      <!-- ================= BOOT STAGES ================= -->
+      <section id="stage-bootloader" class="stage">
+        <div class="boot-head">
+          <div class="boot-brand">
+            <svg viewBox="0 0 24 24" class="boot-brand-ico" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 9l3 3-3 3M13 15h4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <div class="boot-title">FRX-OPENCORE BOOTLOADER</div>
+              <div class="boot-sub">ARM64 · GKI 6.12.18-FRX · UEFI 2.10</div>
+            </div>
+          </div>
+          <span id="boot-net-badge" class="boot-net">OFFLINE READY</span>
+        </div>
+        <div class="boot-hw">
+          <div><span>SOC</span> FRX Tensor-X2 Pro · Octa-Core ARMv9.2 @ 3.55 GHz</div>
+          <div><span>RAM</span> 16 GB LPDDR5X · NVRAM VAULT <b id="boot-vault-state" class="ok">CHECKING…</b></div>
+          <div><span>SLOT</span> <b id="boot-slot">_a</b> · AVB 2.0 <b class="ok">GREEN</b> · dm-verity enforcing</div>
+        </div>
+        <div id="boot-menu" class="boot-menu"></div>
+        <div class="boot-foot">
+          <span>frx-2026.vercel.app · PWA OFFLINE</span>
+          <button id="boot-pace" class="boot-pace">BOOT: REALISTIC (~55s)</button>
+        </div>
+      </section>
+
+      <section id="stage-recovery" class="stage hidden">
+        <div class="rec-head">
+          <div class="rec-title">FRX RECOVERY v16.0</div>
+          <div class="rec-sub">frx_one_ultra · RYFN888 · AVB 2.0 GREEN</div>
+        </div>
+        <div class="rec-menu">
+          <button data-rec="back" class="rec-btn primary">1. 返回啟動器選單</button>
+          <button data-rec="slot" class="rec-btn">2. 切換 A/B 系統槽位 (_a / _b)</button>
+          <button data-rec="verify" class="rec-btn">3. 驗證離線快取、IndexedDB 與系統完整性</button>
+          <button data-rec="wipe" class="rec-btn danger">4. 清除已儲存資料 / 恢復原廠設定</button>
+        </div>
+        <pre id="rec-console" class="rec-console">-- FRX Recovery Ready. --</pre>
+        <div class="rec-foot">FRX OS Enterprise Recovery Console</div>
+      </section>
+
+      <section id="stage-verbose" class="stage hidden verbose">
+        <div id="verbose-log" class="verbose-log"></div>
+        <div class="verbose-foot">
+          <div class="verbose-bar"><div id="verbose-bar-fill"></div></div>
+          <div class="verbose-meta">
+            <span id="verbose-phase" class="verbose-phase">FRX-GKI PKG_FETCH &amp; SUBSYSTEM_LOAD</span>
+            <span class="verbose-right">
+              <span id="verbose-elapsed">0.0s / 32.0s</span>
+              <span id="verbose-pct">0%</span>
+              <button id="verbose-skip" class="verbose-skip">快轉 ›</button>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section id="stage-blackout" class="stage hidden blackout"></section>
+
+      <section id="stage-splash" class="stage hidden splash">
+        <div id="splash-frx" class="splash-phase">
+          <div class="frx-boot-logo">
+            <svg viewBox="0 0 160 160" class="frx-boot-svg">
+              <defs>
+                <linearGradient id="frxGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4fc3f7" /><stop offset="55%" stop-color="#dff4ff" /><stop offset="100%" stop-color="#3ddc84" />
+                </linearGradient>
+              </defs>
+              <polygon points="80,10 140,44 140,116 80,150 20,116 20,44" fill="none" stroke="url(#frxGrad)" stroke-width="3" />
+              <polygon points="80,22 130,50 130,110 80,138 30,110 30,50" fill="rgba(79,195,247,.06)" stroke="rgba(255,255,255,.14)" stroke-width="1" />
+              <path d="M48 56h32v10H58v11h18v9H58v20H48V56zm40 0h20c8 0 14 5 14 12 0 6-3 10-9 11l10 27h-11l-8-25h-4v25H88V56zm11 9v10h8c3 0 5-2 5-5s-2-5-5-5h-8z" fill="url(#frxGrad)" />
+            </svg>
+          </div>
+          <div class="frx-boot-name">FRX OS</div>
+          <div class="frx-boot-tag">ENTERPRISE OPERATING SYSTEM</div>
+          <div class="frx-boot-ceo">裝置已加密 · 安全啟動已啟用</div>
+        </div>
+
+        <div id="splash-android" class="splash-phase hidden">
+          <svg viewBox="0 0 24 24" class="android-robot">
+            <path d="M17.523 15.3414c-.5557 0-1.0078-.4521-1.0078-1.0078 0-.5557.4521-1.0078 1.0078-1.0078.5557 0 1.0078.4521 1.0078 1.0078 0 .5557-.4521 1.0078-1.0078 1.0078zm-11.046 0c-.5557 0-1.0078-.4521-1.0078-1.0078 0-.5557.4521-1.0078 1.0078-1.0078.5557 0 1.0078.4521 1.0078 1.0078 0 .5557-.4521 1.0078-1.0078 1.0078zm11.4072-6.0667l2.0131-3.4868a.4237.4237 0 00-.1486-.5545.4237.4237 0 00-.5545.1487l-2.0383 3.5304c-1.5394-.7023-3.2914-1.0947-5.1558-1.0947-1.8644 0-3.6164.3924-5.1558 1.0947L4.8059 5.3821a.4237.4237 0 00-.5545-.1487.4237.4237 0 00-.1487.5545l2.0131 3.4868C2.6587 11.1538.3408 14.6619 0 18.7822h24c-.3408-4.1203-2.6587-7.6284-6.1158-9.5075z" fill="currentColor" />
+          </svg>
+          <div class="android-wordmark">ANDROID</div>
+          <div class="android-powered">Powered by <b>Android</b> 16</div>
+        </div>
+
+        <div id="splash-loading" class="splash-phase hidden">
+          <div class="loading-ring">
+            <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3" /><circle cx="25" cy="25" r="20" fill="none" stroke="#4fc3f7" stroke-width="3" stroke-linecap="round" stroke-dasharray="90 160" /></svg>
+          </div>
+          <div class="loading-title">正在啟動 Android 系統服務</div>
+          <div id="splash-substatus" class="loading-sub">Initializing ART &amp; SystemServer…</div>
+          <div class="loading-bar"><div id="splash-bar-fill"></div></div>
+          <div id="splash-pct" class="loading-pct">0%</div>
+        </div>
+
+        <div class="splash-foot">BUILD FRX.20261209.300 · LINUX 6.12.18-FRX-GKI</div>
+      </section>
+
+      <section id="stage-setup" class="stage hidden setup">
+        <div class="setup-head">
+          <span class="setup-chip">FRX OS PROVISIONING</span>
+          <h2>歡迎使用新裝置</h2>
+          <p>完成初始設定後，即可進入 FRX OS 鎖定畫面。</p>
+        </div>
+        <div class="setup-body">
+          <label class="setup-field"><span>裝置名稱</span><input id="setup-name" value="FRX One Ultra" /></label>
+          <label class="setup-field"><span>擁有者</span><input id="setup-owner" value="RYFN888" /></label>
+          <label class="setup-field"><span>螢幕鎖定方式</span>
+            <select id="setup-lock-method">
+              <option value="pin">PIN 碼</option>
+              <option value="pattern">圖形鎖</option>
+              <option value="password">密碼</option>
+              <option value="none">無（滑動解鎖）</option>
+            </select>
+          </label>
+          <label class="setup-field" id="setup-secret-row"><span>設定解鎖碼</span><input id="setup-secret" value="1234" inputmode="numeric" /></label>
+          <label class="setup-field"><span>導覽方式</span>
+            <select id="setup-nav"><option value="gesture">手勢導覽</option><option value="3button">三按鈕導覽</option></select>
+          </label>
+          <label class="setup-field"><span>啟動速度</span>
+            <select id="setup-boot"><option value="realistic">擬真開機（終端約 32 秒 + Android 約 20 秒）</option><option value="fast">快速開機</option></select>
+          </label>
+        </div>
+        <button id="setup-done" class="setup-done">完成設定</button>
+      </section>
+
+      <!-- ================= MAIN OS ================= -->
+      <main id="os" class="hidden">
+        <div id="wallpaper"></div>
+        <div id="wallpaper-scrim"></div>
+
+        <header id="status-bar">
+          <div class="sb-left">
+            <span id="sb-time">09:41</span>
+            <div id="sb-notif-icons" class="sb-notif-icons"></div>
+          </div>
+          <div class="punch-hole"></div>
+          <div class="sb-right">
+            <span id="sb-privacy" class="sb-privacy hidden"></span>
+            <span id="sb-alarm" class="hidden" data-icon="alarm"></span>
+            <span id="sb-bt" class="hidden" data-icon="bluetooth"></span>
+            <span id="sb-airplane" class="hidden" data-icon="airplane"></span>
+            <span id="sb-location" class="hidden" data-icon="location"></span>
+            <span id="sb-wifi" data-icon="wifi"></span>
+            <span id="sb-signal" class="sb-signal"><b>5G</b><span data-icon="signal"></span></span>
+            <span id="sb-battery" class="sb-battery"></span>
+          </div>
+        </header>
+
+        <!-- LOCK SCREEN -->
+        <section id="lock-screen">
+          <div id="lock-main" class="lock-main">
+            <div class="lock-top">
+              <div class="lock-clock-row">
+                <div id="lock-clock" class="lock-clock">09:41</div>
+                <div id="lock-weather" class="lock-weather"></div>
+              </div>
+              <div id="lock-date" class="lock-date">12月9日 週三</div>
+              <div id="lock-chips" class="lock-chips"></div>
+            </div>
+            <div id="lock-notifs" class="lock-notifs"></div>
+            <div class="lock-bottom">
+              <div id="lock-media" class="lock-media hidden"></div>
+              <div class="lock-quick-row">
+                <button id="lock-flash" class="lock-quick" aria-label="手電筒"></button>
+                <div class="lock-swipe-hint" id="lock-hint">向上滑動以解鎖</div>
+                <button id="lock-cam" class="lock-quick" aria-label="相機"></button>
+              </div>
+              <div class="lock-actions-row">
+                <button id="lock-dialer" class="lock-round" aria-label="電話"></button>
+                <button id="lock-fingerprint" class="lock-fingerprint" aria-label="指紋解鎖"></button>
+                <button id="lock-emergency" class="lock-round" aria-label="緊急電話"></button>
+              </div>
+              <button id="lock-emergency-text" class="lock-emergency-text">緊急電話</button>
+            </div>
+          </div>
+
+          <div id="lock-auth" class="lock-auth hidden">
+            <div class="auth-head">
+              <div id="auth-title" class="auth-title">請輸入 PIN 碼</div>
+              <div id="auth-error" class="auth-error"></div>
+            </div>
+            <div id="auth-pin" class="auth-pin">
+              <div id="pin-dots" class="pin-dots"></div>
+              <div id="pin-keypad" class="pin-keypad"></div>
+            </div>
+            <div id="auth-pattern" class="auth-pattern hidden">
+              <div id="pattern-dots" class="pattern-dots"></div>
+              <button id="pattern-reset" class="auth-link">重設圖形</button>
+            </div>
+            <div id="auth-password" class="auth-password hidden">
+              <input id="password-input" type="password" placeholder="請輸入密碼" />
+              <button id="password-submit" class="auth-submit">解鎖</button>
+            </div>
+            <button id="auth-cancel" class="auth-cancel">取消</button>
+          </div>
+        </section>
+
+        <!-- HOME -->
+        <section id="home">
+          <div class="home-top">
+            <button id="at-a-glance" class="at-a-glance"></button>
+            <div id="home-edit-chip" class="home-edit-chip hidden">
+              <span>桌面編輯模式</span>
+              <button id="home-edit-done">完成</button>
+            </div>
+          </div>
+          <div id="home-pages" class="home-pages"></div>
+          <div id="home-dots" class="home-dots"></div>
+          <div class="home-bottom">
+            <div id="home-widget" class="home-widget hidden"></div>
+            <div id="dock" class="dock"></div>
+          </div>
+          <div id="home-edit-panel" class="home-edit-panel hidden">
+            <div class="hep-row">
+              <span>桌布</span>
+              <div id="hep-wallpapers" class="hep-wallpapers"></div>
+            </div>
+            <div class="hep-row">
+              <span>圖示形狀</span>
+              <div class="hep-shapes">
+                <button data-shape="28%">圓角</button>
+                <button data-shape="50%">圓形</button>
+                <button data-shape="14%">方形</button>
+              </div>
+            </div>
+            <div class="hep-row">
+              <span>網格</span>
+              <div class="hep-shapes">
+                <button data-grid="4">4×6</button>
+                <button data-grid="5">5×6</button>
+              </div>
+            </div>
+            <div class="hep-row">
+              <span>小工具</span>
+              <button id="hep-widget-toggle" class="hep-toggle">顯示 / 隱藏</button>
+            </div>
+            <button id="hep-reset" class="hep-reset">重設桌面排版</button>
+          </div>
+        </section>
+
+        <!-- APP DRAWER -->
+        <section id="app-drawer" class="closed">
+          <div class="drawer-grabber" id="drawer-grabber"></div>
+          <div class="drawer-search">
+            <span data-icon="search"></span>
+            <input id="drawer-search-input" type="text" placeholder="搜尋應用程式" />
+          </div>
+          <div id="drawer-cats" class="drawer-cats"></div>
+          <div id="drawer-grid" class="drawer-grid"></div>
+        </section>
+
+        <!-- ACTIVE APP -->
+        <section id="app-window" class="hidden"></section>
+
+        <!-- RECENTS -->
+        <section id="recents" class="hidden">
+          <div class="recents-head">
+            <span>最近使用</span>
+            <button id="recents-clear">全部清除</button>
+          </div>
+          <div id="recents-row" class="recents-row"></div>
+          <button id="recents-home" class="recents-home">回到主畫面</button>
+        </section>
+
+        <!-- SHADE / QUICK SETTINGS -->
+        <section id="shade" class="shade">
+          <div class="shade-inner">
+            <div class="shade-top">
+              <div>
+                <div id="shade-date" class="shade-date">12月9日 週三</div>
+                <div id="shade-owner" class="shade-owner">FRX OS · RYFN888</div>
+              </div>
+              <div class="shade-top-btns">
+                <button id="shade-settings" class="shade-icon-btn" aria-label="設定" data-icon="settings"></button>
+                <button id="shade-power" class="shade-icon-btn danger" aria-label="電源" data-icon="power"></button>
+              </div>
+            </div>
+            <div class="shade-slot" id="shade-slot-1"></div>
+            <div class="shade-tiles" id="qs-tiles"></div>
+            <div class="shade-sliders">
+              <div class="shade-slider-row"><span data-icon="brightness"></span><input id="qs-brightness" type="range" min="15" max="100" /><b id="qs-brightness-val">80%</b></div>
+              <div class="shade-slider-row"><span data-icon="volume"></span><input id="qs-volume" type="range" min="0" max="100" /><b id="qs-volume-val">60%</b></div>
+            </div>
+            <div class="shade-notif-head">
+              <span>通知</span>
+              <div>
+                <button id="notif-test">測試</button>
+                <button id="notif-clear">全部清除</button>
+              </div>
+            </div>
+            <div id="shade-notifs" class="shade-notifs"></div>
+            <div id="shade-slot-2"></div>
+          </div>
+        </section>
+
+        <!-- POWER MENU -->
+        <div id="power-menu" class="modal hidden">
+          <div class="power-card">
+            <div class="power-title">電源</div>
+            <div class="power-actions">
+              <button data-power="lock" class="power-action"><span data-icon="lock"></span><span>鎖定</span></button>
+              <button data-power="restart" class="power-action"><span data-icon="restart"></span><span>重新啟動</span></button>
+              <button data-power="off" class="power-action"><span data-icon="power"></span><span>關機</span></button>
+              <button data-power="emergency" class="power-action danger"><span data-icon="emergency"></span><span>緊急</span></button>
+            </div>
+            <button id="power-cancel" class="power-cancel">取消</button>
+          </div>
+        </div>
+
+        <!-- VOLUME -->
+        <div id="volume-overlay" class="volume-overlay hidden">
+          <div class="volume-card">
+            <div class="volume-head"><span data-icon="volume"></span><span>媒體音量</span></div>
+            <div class="volume-bar"><div id="volume-fill"></div></div>
+            <div id="volume-val" class="volume-val">60%</div>
+          </div>
+        </div>
+
+        <div id="heads-up" class="heads-up"></div>
+        <div id="toast-host" class="toast-host"></div>
+        <div id="dialog-host" class="dialog-host"></div>
+        <div id="save-pill"><i></i><span>STATE SAVED</span></div>
+        <div id="boot-veil" class="boot-veil hidden"></div>
+
+        <footer id="nav-bar"></footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="rotate-hint" class="rotate-hint hidden">請將裝置轉為直向</div>
+
+  <script src="assets/icons.js"></script>
+  <script src="assets/core.js"></script>
+  <script src="assets/boot.js"></script>
+  <script src="assets/system.js"></script>
+  <script src="assets/launcher.js"></script>
+  <script src="assets/apps.js"></script>
+  <script src="assets/apps2.js"></script>
+  <script src="assets/apps3.js"></script>
+  <script src="assets/apps4.js"></script>
+  <script src="assets/apps5.js"></script>
+  <script src="assets/apps6.js"></script>
+  <script src="assets/apps7.js"></script>
+  <script src="assets/apps8.js"></script>
+  <script src="assets/settings.js"></script>
+  <script src="assets/os-boot.js"></script>
+</body>
+</html>
